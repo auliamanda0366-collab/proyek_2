@@ -1,0 +1,261 @@
+/* GLOBAL CSS - dipakai bersama oleh semua halaman Blade */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #fff8f8;
+    color: #45383a;
+    font-family: 'DM Sans', sans-serif;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    text-decoration: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    min-height: 100vh;
+    margin: auto;
+    background: #fffafa;
+    padding-bottom: 100px;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 5%;
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    background: #f9e5e8;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #934e61;
+    font-family: 'Playfair Display', serif;
+}
+
+.logo strong { font-size: 15px; }
+.logo small { font-size: 9px; font-style: italic; }
+
+.nav-icons {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-icons i {
+    font-size: 19px;
+    color: #66585b;
+}
+
+.profile-name {
+    padding: 9px 16px;
+    background: #f9e5e8;
+    color: #934e61;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+}
+.cart { position: relative; }
+
+.cart span {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    background: #a34e65;
+    color: white;
+    border-radius: 50%;
+    padding: 3px 6px;
+    font-size: 9px;
+}
+
+/* BOTTOM NAVIGATION */
+.bottom-nav .cart-count {
+    position: absolute;
+    top: 2px;
+    right: 23%;
+
+    min-width: 17px;
+    height: 17px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 4px;
+    border-radius: 50%;
+
+    background: #a34e65;
+    color: white;
+
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.bottom-nav a {
+    color: #928387;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 15px;
+}
+
+.bottom-nav a i { font-size: 18px; }
+
+.bottom-nav a.active {
+    color: #934c62;
+    background: #f9dfe5;
+    border-radius: 30px;
+}
+
+@media (max-width: 767px) {
+    .navbar { padding: 15px 5%; }
+    .nav-icons { gap: 17px; }
+    .logo { width: 45px; height: 45px; }
+    .profile { width: 31px; height: 31px; }
+    .bottom-nav { height: 68px; }
+    .bottom-nav a { font-size: 9px; padding: 8px 6px; }
+    .bottom-nav a i { font-size: 16px; }
+}
+
+@media (max-width: 380px) {
+    .nav-icons { gap: 13px; }
+    .bottom-nav a { font-size: 8px; padding: 7px 4px; }
+}
+
+@media (min-width: 1400px) {
+    .container { max-width: 1300px; }
+}
+
+/* =================================
+   GLOBAL BOTTOM NAVIGATION
+================================= */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+
+    width: min(100%, 1200px);
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+
+    padding: 5px 15px;
+
+    background: #fffafa;
+    border-top: 1px solid #f2e4e7;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.bottom-nav .nav-item {
+    position: relative;
+
+    flex: 1;
+    height: 58px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+    padding: 5px;
+
+    border-radius: 30px;
+
+    color: #99878c;
+    text-decoration: none;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+
+    transition: all 0.2s ease;
+}
+
+.bottom-nav .nav-item i {
+    font-size: 19px;
+}
+
+.bottom-nav .nav-item span {
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.bottom-nav .nav-item.active {
+    background: #fbe3e9;
+    color: #a34e65;
+    font-weight: 700;
+}
+
+.bottom-nav .nav-item.active i {
+    color: #a34e65;
+}
+
+.bottom-nav .cart-count {
+    position: absolute;
+    top: 2px;
+    right: 23%;
+
+    min-width: 17px;
+    height: 17px;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 4px;
+    border-radius: 50%;
+
+    background: #a34e65;
+    color: white;
+
+    font-size: 9px;
+}
+
+@media (max-width: 480px) {
+    .bottom-nav {
+        height: 68px;
+        padding: 4px 8px;
+    }
+
+    .bottom-nav .nav-item {
+        height: 55px;
+        gap: 4px;
+        font-size: 10px;
+    }
+
+    .bottom-nav .nav-item i {
+        font-size: 17px;
+    }
+}

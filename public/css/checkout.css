@@ -1,0 +1,123 @@
+
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 25px 5%;
+}
+
+.page-header a {
+    color: #934e61;
+    font-size: 18px;
+}
+
+.page-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+}
+
+.checkout-content {
+    padding: 10px 5% 110px;
+}
+
+.checkout-section {
+    background: white;
+    padding: 20px;
+    border-radius: 17px;
+    margin-bottom: 20px;
+}
+
+.checkout-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 18px;
+    color: #684650;
+}
+
+#checkoutForm > label:not(.payment-option) {
+    display: block;
+    font-size: 12px;
+    margin: 14px 0 7px;
+}
+
+#checkoutForm input:not([type="radio"]),
+#checkoutForm textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ead9dd;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+#checkoutForm textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+#checkoutForm input:focus,
+#checkoutForm textarea:focus {
+    border-color: #b76c81;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #ead9dd;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.payment-option input {
+    accent-color: #a6536b;
+}
+
+.checkout-product {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3e7e9;
+    font-size: 12px;
+}
+
+.checkout-product strong {
+    color: #934e61;
+    white-space: nowrap;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.total-row strong {
+    color: #934e61;
+}
+
+.confirm-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: #a6536b;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (min-width: 768px) {
+    .checkout-content,
+    .page-header {
+        max-width: 750px;
+        margin: auto;
+    }
+}
