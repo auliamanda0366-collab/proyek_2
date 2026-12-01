@@ -1,7 +1,60 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\PesananController;
+use App\Http\Controllers\Admin\DashboardController;
 
+// Halaman utama
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Registrasi
+Route::get('/register', [AuthController::class, 'register'])
+    ->name('register');
+
+Route::post('/register', [AuthController::class, 'storeRegister'])
+    ->name('register.store');
+
+// Login
+Route::get('/login', [AuthController::class, 'login'])
+    ->name('login');
+
+Route::post('/login', [AuthController::class, 'storeLogin'])
+    ->name('login.store');
+
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// ADMIN
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        // Dashboard Admin
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+
+        // Manajemen Pelanggan
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+
+        Route::get('/users/{id}/edit', [UserController::class, 'edit'])
+            ->name('users.edit');
+
+        Route::put('/users/{id}', [UserController::class, 'update'])
+            ->name('users.update');
+
+        Route::delete('/users/{id}', [UserController::class, 'destroy'])
+            ->name('users.destroy');
+
+        // Manajemen Pesanan
+        Route::get('/pesanan', [PesananController::class, 'index'])
+            ->name('pesanan.index');
+
+    });
