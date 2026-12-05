@@ -8,6 +8,13 @@ function getCart() {
 function saveCart(cart) {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     updateCartBadge();
+    window.dispatchEvent(new Event('cartUpdated'));
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text ?? '';
+    return div.innerHTML;
 }
 
 function formatRupiah(number) {
@@ -72,11 +79,6 @@ function changeQty(id, change) {
 
     if (newQty < 1) return;
 
-    if (newQty > item.stock) {
-        alert('Jumlah melebihi stok tersedia.');
-        return;
-    }
-
     item.qty = newQty;
     saveCart(cart);
     renderCart();
@@ -121,21 +123,22 @@ function renderCart() {
 
         return `
             <div class="cart-item">
-                <img src="${item.image}" alt="${item.name}">
+                <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">
 
                 <div class="cart-detail">
-                    <h3>${item.name}</h3>
+                    <h3>${escapeHtml(item.name)}</h3>
+                    ${item.details ? `<p class="cart-custom-details" style="font-size:12px;color:#78676d;margin:4px 0 8px;line-height:1.4;">${escapeHtml(item.details)}</p>` : ''}
                     <p class="cart-price">${formatRupiah(item.price)}</p>
 
                     <div class="quantity-control">
-                        <button onclick="changeQty('${item.id}', -1)">−</button>
+                        <button onclick="changeQty('${escapeHtml(item.id)}', -1)">−</button>
                         <span>${item.qty}</span>
-                        <button onclick="changeQty('${item.id}', 1)">+</button>
+                        <button onclick="changeQty('${escapeHtml(item.id)}', 1)">+</button>
                     </div>
 
                     <strong>Subtotal: ${formatRupiah(subtotal)}</strong>
                     <button class="remove-btn"
-                        onclick="removeFromCart('${item.id}')">
+                        onclick="removeFromCart('${escapeHtml(item.id)}')">
                         Hapus
                     </button>
                 </div>
@@ -167,7 +170,10 @@ function renderCheckout() {
 
         return `
             <div class="checkout-product">
-                <span>${item.name} × ${item.qty}</span>
+                <div>
+                    <span>${escapeHtml(item.name)} × ${item.qty}</span>
+                    ${item.details ? `<small style="display:block;color:#78676d;font-size:11px;margin-top:2px;">${escapeHtml(item.details)}</small>` : ''}
+                </div>
                 <strong>${formatRupiah(subtotal)}</strong>
             </div>
         `;

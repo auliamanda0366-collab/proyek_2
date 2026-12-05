@@ -412,9 +412,9 @@ button {
 
 .color-options {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
-    max-width: 600px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 680px;
 }
 
 .color-option {
@@ -519,7 +519,7 @@ button {
 
 .ribbon-options {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
 }
 
@@ -1054,8 +1054,8 @@ button {
     }
 
     .color-options {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 5px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
     }
 
     .color-option {
@@ -1092,6 +1092,7 @@ button {
     }
 
     .ribbon-options {
+        grid-template-columns: repeat(2, 1fr);
         gap: 7px;
     }
 
@@ -1397,4 +1398,69 @@ button {
     .navbar {
         padding: 12px 5%;
     }
+}
+
+/* ==========================================
+   CUSTOM INPUTS PER STEP
+   ========================================== */
+
+.custom-field-box {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: #fff7f8;
+    border: 1px dashed #e6b8c4;
+}
+
+.custom-field-box.show {
+    display: block;
+}
+
+.custom-field-box label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--custom-rose);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.custom-field-box input[type="text"],
+.custom-field-box input[type="number"] {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #f1dce2;
+    border-radius: 12px;
+    outline: none;
+    background: white;
+    color: var(--custom-text);
+    font-size: 12px;
+}
+
+.custom-field-box input[type="text"]:focus,
+.custom-field-box input[type="number"]:focus {
+    border-color: var(--custom-rose);
+}
+
+.color-circle.rainbow {
+    background: conic-gradient(#dc8398, #b9a9fa, #8dbdf2, #8ba28d, #fff09b, #dc8398);
+    border: 2px solid white;
+    box-shadow: 0 2px 6px #00000015;
+}
+
+.color-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.color-picker-row input[type="color"] {
+    width: 44px;
+    height: 40px;
+    padding: 2px;
+    border: 1px solid #f1dce2;
+    border-radius: 10px;
+    background: white;
+    cursor: pointer;
+    flex-shrink: 0;
 }

@@ -10,7 +10,13 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!auth()->check() || auth()->user()->role !== 'admin') {
+        if (!auth()->check()) {
+            return redirect()
+                ->guest(route('admin.login'))
+                ->with('error', 'Silakan login sebagai admin terlebih dahulu.');
+        }
+
+        if (auth()->user()->role !== 'admin') {
             abort(403, 'Akses hanya untuk admin.');
         }
 

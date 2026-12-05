@@ -81,9 +81,12 @@
     <h1>TAC Floristry</h1>
     <h2>Manajemen Akun Pelanggan</h2>
 
-    <p>Selamat datang, {{ auth()->user()->name }}!</p>
+    <p>
+        Selamat datang, {{ auth()->user()->name }}!
+        | <a href="{{ route('admin.dashboard') }}">← Dashboard Admin</a>
+    </p>
 
-    <form action="{{ route('logout') }}" method="POST">
+    <form action="{{ route('admin.logout') }}" method="POST">
         @csrf
         <button type="submit">Logout</button>
     </form>

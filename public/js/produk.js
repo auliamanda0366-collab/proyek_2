@@ -104,7 +104,6 @@ function updateCartCount() {
 
 function showProductDetail(button) {
     const modal = document.getElementById('productModal');
-    const stock = Number(button.dataset.stock);
 
     selectedProduct = {
         id: String(button.dataset.id),
@@ -112,7 +111,6 @@ function showProductDetail(button) {
         category: button.dataset.category,
         description: button.dataset.description,
         price: Number(button.dataset.price),
-        stock: stock,
         image: button.dataset.image
     };
 
@@ -133,27 +131,15 @@ function showProductDetail(button) {
     document.getElementById('modalPrice').textContent =
         formatRupiah(selectedProduct.price);
 
-    document.getElementById('modalStock').textContent =
-        stock + ' buket';
-
     document.getElementById('modalStatus').textContent =
-        stock > 0 ? 'Tersedia' : 'Stok Habis';
+        'Tersedia';
 
     document.getElementById('modalQty').textContent =
         modalQuantity;
 
-    document.getElementById('quantityInfo').textContent =
-        stock > 0
-            ? 'Maksimal ' + stock + ' buket'
-            : 'Produk sedang habis';
-
     const addButton = document.getElementById('addCartButton');
-
-    addButton.disabled = stock <= 0;
-
-    addButton.innerHTML = stock <= 0
-        ? '<i class="fa-solid fa-ban"></i> Stok Habis'
-        : '<i class="fa-solid fa-cart-plus"></i> Tambah ke Keranjang';
+    addButton.disabled = false;
+    addButton.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Tambah ke Keranjang';
 
     updateQuantityButtons();
 
@@ -188,7 +174,6 @@ function changeModalQty(change) {
     const newQuantity = modalQuantity + change;
 
     if (newQuantity < 1) return;
-    if (newQuantity > selectedProduct.stock) return;
 
     modalQuantity = newQuantity;
 
@@ -209,8 +194,7 @@ function updateQuantityButtons() {
     document.getElementById('minusButton').disabled =
         modalQuantity <= 1;
 
-    document.getElementById('plusButton').disabled =
-        modalQuantity >= selectedProduct.stock;
+    document.getElementById('plusButton').disabled = false;
 }
 
 
@@ -227,19 +211,6 @@ function addToCart() {
         String(item.id) === String(selectedProduct.id)
     );
 
-    const currentQuantity = existingProduct
-        ? Number(existingProduct.qty)
-        : 0;
-
-    // Cek stok produk
-    if (currentQuantity + modalQuantity > selectedProduct.stock) {
-        showToast(
-            'Jumlah produk melebihi stok yang tersedia.',
-            'Stok tidak mencukupi!'
-        );
-        return;
-    }
-
     if (existingProduct) {
         existingProduct.qty += modalQuantity;
     } else {
@@ -248,7 +219,6 @@ function addToCart() {
             name: selectedProduct.name,
             price: selectedProduct.price,
             image: selectedProduct.image,
-            stock: selectedProduct.stock,
             qty: modalQuantity
         });
     }

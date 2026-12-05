@@ -26,7 +26,7 @@
     <!-- JUDUL HALAMAN -->
     <section class="cart-heading">
         <h1>Keranjang Belanja</h1>
-        <p>Periksa kembali bouquet pilihanmu 🌸</p>
+        <p>Periksa kembali buket pilihanmu 🌸</p>
     </section>
 
     <!-- ISI KERANJANG -->

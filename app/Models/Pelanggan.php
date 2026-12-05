@@ -15,6 +15,7 @@ class Pelanggan extends Model
         'alamat',
         'email',
         'no_hp',
+        'foto_profil',
         'password',
     ];
 

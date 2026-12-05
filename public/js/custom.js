@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', function () {
 
     // =====================================
@@ -7,28 +6,60 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const customData = {
         category: 'Bunga Segar',
+        customCategory: '',
         categoryDescription: 'Harum & alami',
         categoryPrice: 0,
 
         size: 'Medium',
+        customSize: '',
         sizePrice: 175000,
 
         color: 'Dusty Rose',
+        customColor: '',
+        customColorHex: '#d4778a',
 
         wrapping: 'Korean Matte Cellophane',
+        customWrapping: '',
         wrappingPrice: 0,
 
         ribbon: 'Matching Tone',
+        customRibbon: '',
         ribbonPrice: 0,
 
         budget: '150000-250000',
         customBudget: 0,
 
         theme: 'Wisuda / Graduation',
+        customTheme: '',
         greeting: '',
         note: ''
     };
 
+    // =====================================
+    // HELPER RESOLVE NILAI CUSTOM
+    // =====================================
+
+    function resolveField(value, customValue, fallbackLabel) {
+        if (value !== 'custom') {
+            return value;
+        }
+
+        const trimmed = (customValue || '').trim();
+        return trimmed !== '' ? trimmed : fallbackLabel;
+    }
+
+    function getResolvedValues() {
+        return {
+            category: resolveField(customData.category, customData.customCategory, 'Custom Kreasi'),
+            size: resolveField(customData.size, customData.customSize, 'Custom Ukuran'),
+            color: customData.color === 'custom'
+                ? ((customData.customColor || '').trim() || `Custom (${customData.customColorHex})`)
+                : customData.color,
+            wrapping: resolveField(customData.wrapping, customData.customWrapping, 'Custom Wrapping'),
+            ribbon: resolveField(customData.ribbon, customData.customRibbon, 'Custom Pita'),
+            theme: resolveField(customData.theme, customData.customTheme, 'Custom Tema'),
+        };
+    }
 
     // =====================================
     // FORMAT RUPIAH
@@ -41,7 +72,6 @@ document.addEventListener('DOMContentLoaded', function () {
             maximumFractionDigits: 0
         }).format(value);
     }
-
 
     // =====================================
     // HITUNG TOTAL HARGA
@@ -56,72 +86,61 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-
     // =====================================
     // UPDATE PREVIEW
     // =====================================
 
     function updatePreview() {
-
         const total = calculateTotal();
+        const resolved = getResolvedValues();
 
-        document.getElementById('previewPrice').textContent =
-            formatRupiah(total);
-
-        document.getElementById('checkoutPrice').textContent =
-            formatRupiah(total);
+        document.getElementById('previewPrice').textContent = formatRupiah(total);
+        document.getElementById('checkoutPrice').textContent = formatRupiah(total);
 
         document.getElementById('previewFlowerName').textContent =
-            customData.wrapping === 'Korean Matte Cellophane'
+            resolved.wrapping === 'Korean Matte Cellophane'
                 ? 'Korean Matte Cell'
-                : 'Kraft Vintage Paper';
+                : resolved.wrapping;
 
-        document.getElementById('previewDescription').innerHTML = `
-            <i class="fa-solid fa-sparkles"></i>
-            ${customData.category} • ${customData.size}
-            • ${customData.color} • ${customData.wrapping}
-        `;
+        const previewDesc = document.getElementById('previewDescription');
+        previewDesc.innerHTML = '<i class="fa-solid fa-sparkles"></i> ';
+        previewDesc.appendChild(document.createTextNode(
+            `${resolved.category} • ${resolved.size} • ${resolved.color} • ${resolved.wrapping} • ${resolved.ribbon}`
+        ));
 
-        document.getElementById('selectedColorName').textContent =
-            customData.color;
+        document.getElementById('selectedColorName').textContent = resolved.color;
+
+        const sizeLabel = document.getElementById('selectedSizeName');
+        if (sizeLabel) {
+            sizeLabel.textContent = resolved.size;
+        }
 
         updateBudgetDisplay();
     }
-
 
     // =====================================
     // UPDATE BUDGET
     // =====================================
 
     function updateBudgetDisplay() {
-
         const budgetLimit = document.getElementById('budgetLimit');
 
         if (customData.budget === 'custom') {
-
             budgetLimit.textContent = customData.customBudget > 0
                 ? formatRupiah(customData.customBudget)
                 : 'Belum ditentukan';
-
         } else {
-
-            const maximum = Number(
-                customData.budget.split('-')[1]
-            );
-
+            const maximum = Number(customData.budget.split('-')[1]);
             budgetLimit.textContent = formatRupiah(maximum);
         }
     }
-
 
     // =====================================
     // PILIH KATEGORI
     // =====================================
 
     document.querySelectorAll('.category-option').forEach(button => {
-
         button.addEventListener('click', function () {
-
             document.querySelectorAll('.category-option')
                 .forEach(item => item.classList.remove('selected'));
 
@@ -131,21 +150,31 @@ document.addEventListener('DOMContentLoaded', function () {
             customData.categoryDescription = this.dataset.description;
             customData.categoryPrice = Number(this.dataset.price);
 
+            const box = document.getElementById('customCategoryInput');
+            if (customData.category === 'custom') {
+                box.classList.add('show');
+                document.getElementById('customCategoryValue').focus();
+            } else {
+                box.classList.remove('show');
+            }
+
             updatePreview();
             updateProgress();
         });
-
     });
 
+    document.getElementById('customCategoryValue')
+        .addEventListener('input', function () {
+            customData.customCategory = this.value;
+            updatePreview();
+        });
 
     // =====================================
     // PILIH UKURAN
     // =====================================
 
     document.querySelectorAll('input[name="size"]').forEach(input => {
-
         input.addEventListener('change', function () {
-
             document.querySelectorAll('.size-option')
                 .forEach(item => item.classList.remove('selected'));
 
@@ -154,26 +183,35 @@ document.addEventListener('DOMContentLoaded', function () {
             customData.size = this.value;
             customData.sizePrice = Number(this.dataset.price);
 
+            const box = document.getElementById('customSizeInput');
+            if (customData.size === 'custom') {
+                box.classList.add('show');
+                document.getElementById('customSizeValue').focus();
+            } else {
+                box.classList.remove('show');
+            }
+
             updatePreview();
             updateProgress();
         });
-
     });
 
+    document.getElementById('customSizeValue')
+        .addEventListener('input', function () {
+            customData.customSize = this.value;
+            updatePreview();
+        });
 
     // =====================================
     // PILIH WARNA
     // =====================================
 
     document.querySelectorAll('.color-option').forEach(button => {
-
         button.addEventListener('click', function () {
-
             document.querySelectorAll('.color-option')
                 .forEach(item => item.classList.remove('selected'));
 
             this.classList.add('selected');
-
             customData.color = this.dataset.color;
 
             document.querySelectorAll('.color-circle i')
@@ -181,24 +219,44 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const icon = document.createElement('i');
             icon.className = 'fa-solid fa-check';
-
             this.querySelector('.color-circle').appendChild(icon);
+
+            const box = document.getElementById('customColorInput');
+            if (customData.color === 'custom') {
+                box.classList.add('show');
+                document.getElementById('customColorValue').focus();
+            } else {
+                box.classList.remove('show');
+            }
 
             updatePreview();
             updateProgress();
         });
-
     });
 
+    document.getElementById('customColorPicker')
+        .addEventListener('input', function () {
+            customData.customColorHex = this.value;
+            const textInput = document.getElementById('customColorValue');
+            if (!textInput.value.trim()) {
+                customData.customColor = this.value;
+                textInput.value = this.value;
+            }
+            updatePreview();
+        });
+
+    document.getElementById('customColorValue')
+        .addEventListener('input', function () {
+            customData.customColor = this.value;
+            updatePreview();
+        });
 
     // =====================================
     // PILIH WRAPPING
     // =====================================
 
     document.querySelectorAll('.wrapping-option').forEach(button => {
-
         button.addEventListener('click', function () {
-
             document.querySelectorAll('.wrapping-option')
                 .forEach(item => item.classList.remove('selected'));
 
@@ -207,21 +265,31 @@ document.addEventListener('DOMContentLoaded', function () {
             customData.wrapping = this.dataset.wrapping;
             customData.wrappingPrice = Number(this.dataset.price);
 
+            const box = document.getElementById('customWrappingInput');
+            if (customData.wrapping === 'custom') {
+                box.classList.add('show');
+                document.getElementById('customWrappingValue').focus();
+            } else {
+                box.classList.remove('show');
+            }
+
             updatePreview();
             updateProgress();
         });
-
     });
 
+    document.getElementById('customWrappingValue')
+        .addEventListener('input', function () {
+            customData.customWrapping = this.value;
+            updatePreview();
+        });
 
     // =====================================
     // PILIH PITA
     // =====================================
 
     document.querySelectorAll('.ribbon-option').forEach(button => {
-
         button.addEventListener('click', function () {
-
             document.querySelectorAll('.ribbon-option')
                 .forEach(item => item.classList.remove('selected'));
 
@@ -230,37 +298,42 @@ document.addEventListener('DOMContentLoaded', function () {
             customData.ribbon = this.dataset.ribbon;
             customData.ribbonPrice = Number(this.dataset.price);
 
+            const box = document.getElementById('customRibbonInput');
+            if (customData.ribbon === 'custom') {
+                box.classList.add('show');
+                document.getElementById('customRibbonValue').focus();
+            } else {
+                box.classList.remove('show');
+            }
+
             updatePreview();
             updateProgress();
         });
-
     });
 
+    document.getElementById('customRibbonValue')
+        .addEventListener('input', function () {
+            customData.customRibbon = this.value;
+            updatePreview();
+        });
 
     // =====================================
     // PILIH BUDGET
     // =====================================
 
     document.querySelectorAll('.budget-option').forEach(button => {
-
         button.addEventListener('click', function () {
-
             document.querySelectorAll('.budget-option')
                 .forEach(item => item.classList.remove('selected'));
 
             this.classList.add('selected');
-
             customData.budget = this.dataset.budget;
 
-            const inputContainer =
-                document.getElementById('customBudgetInput');
+            const inputContainer = document.getElementById('customBudgetInput');
 
             if (customData.budget === 'custom') {
-
                 inputContainer.classList.add('show');
-
             } else {
-
                 inputContainer.classList.remove('show');
                 customData.customBudget = 0;
             }
@@ -268,43 +341,42 @@ document.addEventListener('DOMContentLoaded', function () {
             updateBudgetDisplay();
             updateProgress();
         });
-
     });
 
-
-    // INPUT CUSTOM BUDGET
     document.getElementById('budgetValue')
         .addEventListener('input', function () {
-
-            customData.customBudget = Math.max(
-                0,
-                Number(this.value)
-            );
-
+            customData.customBudget = Math.max(0, Number(this.value));
             updateBudgetDisplay();
         });
-
 
     // =====================================
     // PILIH TEMA KARTU
     // =====================================
 
     document.querySelectorAll('.theme-option').forEach(button => {
-
         button.addEventListener('click', function () {
-
             document.querySelectorAll('.theme-option')
                 .forEach(item => item.classList.remove('selected'));
 
             this.classList.add('selected');
-
             customData.theme = this.dataset.theme;
+
+            const box = document.getElementById('customThemeInput');
+            if (customData.theme === 'custom') {
+                box.classList.add('show');
+                document.getElementById('customThemeValue').focus();
+            } else {
+                box.classList.remove('show');
+            }
 
             updateProgress();
         });
-
     });
 
+    document.getElementById('customThemeValue')
+        .addEventListener('input', function () {
+            customData.customTheme = this.value;
+        });
 
     // =====================================
     // PESAN KARTU UCAPAN
@@ -312,15 +384,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.getElementById('greetingMessage')
         .addEventListener('input', function () {
-
             customData.greeting = this.value;
-
-            document.getElementById('messageCount').textContent =
-                this.value.length;
-
+            document.getElementById('messageCount').textContent = this.value.length;
             updateProgress();
         });
-
 
     // =====================================
     // CATATAN KHUSUS
@@ -328,19 +395,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.getElementById('specialNote')
         .addEventListener('input', function () {
-
             customData.note = this.value;
-
             updateProgress();
         });
-
 
     // =====================================
     // PROGRESS PEMILIHAN
     // =====================================
 
     function updateProgress() {
-
         let completed = 2;
 
         if (customData.category) completed++;
@@ -351,18 +414,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (customData.budget) completed++;
         if (customData.theme) completed++;
 
-        const percentage = Math.min(
-            100,
-            (completed / 9) * 100
-        );
+        const percentage = Math.min(100, (completed / 9) * 100);
 
-        document.getElementById('progressBar').style.width =
-            percentage + '%';
-
+        document.getElementById('progressBar').style.width = percentage + '%';
         document.getElementById('stepCounter').textContent =
             'Langkah ' + Math.min(completed, 7) + ' / 7';
     }
-
 
     // =====================================
     // TOAST
@@ -371,14 +428,10 @@ document.addEventListener('DOMContentLoaded', function () {
     let toastTimer;
 
     function showToast(message) {
-
         const toast = document.getElementById('customToast');
-
-        document.getElementById('customToastMessage')
-            .textContent = message;
+        document.getElementById('customToastMessage').textContent = message;
 
         clearTimeout(toastTimer);
-
         toast.classList.add('show');
 
         toastTimer = setTimeout(() => {
@@ -386,20 +439,111 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 3000);
     }
 
+    // =====================================
+    // VALIDASI INPUT CUSTOM
+    // =====================================
+
+    function validateCustomInputs() {
+        const checks = [
+            {
+                active: customData.category === 'custom',
+                value: customData.customCategory,
+                inputId: 'customCategoryValue',
+                message: 'Tuliskan kategori / isi buket custom terlebih dahulu.',
+            },
+            {
+                active: customData.size === 'custom',
+                value: customData.customSize,
+                inputId: 'customSizeValue',
+                message: 'Tuliskan detail ukuran / jumlah tangkai terlebih dahulu.',
+            },
+            {
+                active: customData.color === 'custom',
+                value: customData.customColor,
+                inputId: 'customColorValue',
+                message: 'Pilih atau tuliskan warna custom terlebih dahulu.',
+            },
+            {
+                active: customData.wrapping === 'custom',
+                value: customData.customWrapping,
+                inputId: 'customWrappingValue',
+                message: 'Tuliskan jenis wrapping custom terlebih dahulu.',
+            },
+            {
+                active: customData.ribbon === 'custom',
+                value: customData.customRibbon,
+                inputId: 'customRibbonValue',
+                message: 'Tuliskan model pita custom terlebih dahulu.',
+            },
+            {
+                active: customData.theme === 'custom',
+                value: customData.customTheme,
+                inputId: 'customThemeValue',
+                message: 'Tuliskan tema kartu ucapan custom terlebih dahulu.',
+            },
+        ];
+
+        for (const check of checks) {
+            if (check.active && (!check.value || check.value.trim() === '')) {
+                showToast(check.message);
+                const el = document.getElementById(check.inputId);
+                el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el?.focus();
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     // =====================================
-    // PESAN CUSTOM
+    // PESAN CUSTOM -> MASUK KERANJANG
     // =====================================
+
+    const CART_KEY = 'tac_floristry_cart';
+
+    function getCategoryImage(category) {
+        const app = document.querySelector('.custom-app');
+        const base = app?.dataset.imageBase || '/images';
+
+        if (category === 'Buket Uang') {
+            return `${base}/bunga-2.jpg`;
+        }
+        if (category === 'Buket Snack') {
+            return `${base}/bunga-3.jpg`;
+        }
+        return `${base}/bunga-1.jpg`;
+    }
+
+    function buildCustomDetails(resolved, data) {
+        const parts = [
+            `Ukuran: ${resolved.size}`,
+            `Warna: ${resolved.color}`,
+            `Wrapping: ${resolved.wrapping}`,
+            `Pita: ${resolved.ribbon}`,
+            `Kartu: ${resolved.theme}`,
+        ];
+
+        if (data.greeting && data.greeting.trim() !== '') {
+            parts.push(`Ucapan: "${data.greeting.trim()}"`);
+        }
+
+        if (data.note && data.note.trim() !== '') {
+            parts.push(`Catatan: ${data.note.trim()}`);
+        }
+
+        return parts.join(' • ');
+    }
 
     document.getElementById('orderCustomButton')
         .addEventListener('click', function () {
+            if (!validateCustomInputs()) {
+                return;
+            }
 
             const total = calculateTotal();
 
-            if (
-                customData.budget === 'custom' &&
-                customData.customBudget <= 0
-            ) {
+            if (customData.budget === 'custom' && customData.customBudget <= 0) {
                 showToast('Masukkan batas budget terlebih dahulu.');
                 document.getElementById('budgetValue').focus();
                 return;
@@ -414,29 +558,49 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
+            const resolved = getResolvedValues();
+
             const orderData = {
                 ...customData,
+                resolved,
                 totalPrice: total,
                 createdAt: new Date().toISOString()
             };
 
+            const cartItem = {
+                id: 'custom-' + Date.now(),
+                name: `Custom Buket (${resolved.category})`,
+                price: total,
+                image: getCategoryImage(customData.category),
+                stock: 99,
+                qty: 1,
+                isCustom: true,
+                details: buildCustomDetails(resolved, orderData),
+                customData: orderData
+            };
+
             try {
+                const existingCart = JSON.parse(
+                    localStorage.getItem(CART_KEY)
+                ) || [];
 
-                localStorage.setItem(
-                    'tac_floristry_custom',
-                    JSON.stringify(orderData)
-                );
+                existingCart.push(cartItem);
+                localStorage.setItem(CART_KEY, JSON.stringify(existingCart));
+                localStorage.setItem('tac_floristry_custom', JSON.stringify(orderData));
 
-                showToast('Rancangan buket berhasil disimpan!');
+                window.dispatchEvent(new Event('cartUpdated'));
+                showToast('Custom buket berhasil masuk ke keranjang!');
 
+                const cartUrl = document.querySelector('.custom-app')?.dataset.cartUrl;
+                if (cartUrl) {
+                    setTimeout(() => {
+                        window.location.href = cartUrl;
+                    }, 700);
+                }
             } catch (error) {
-
-                showToast('Gagal menyimpan rancangan buket.');
-
+                showToast('Gagal menambahkan custom buket ke keranjang.');
             }
-
         });
-
 
     // =====================================
     // INITIALIZATION

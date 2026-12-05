@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>TAC Floristry | Handmade Bouquet</title>
+    <title>TAC Floristry | Handmade Buket</title>
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600,0,700;1,500&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@
 
             <img
                 src="{{ asset('images/beranda.png') }}"
-                alt="Bouquet Handmade"
+                alt="Buket Handmade"
             >
 
         </div>
@@ -183,7 +183,7 @@
 
     <!-- WHATSAPP -->
     <a
-        href="https://wa.me/6281234567890"
+        href="https://wa.me/6289661159171"
         target="_blank"
         class="whatsapp"
     >

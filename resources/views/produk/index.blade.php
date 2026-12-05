@@ -132,20 +132,6 @@
                         </p>
 
 
-                        <!-- STOK -->
-                        <div class="product-stock {{ $item->stok_produk <= 0 ? 'out-of-stock' : '' }}">
-
-                            <i class="fa-solid fa-box"></i>
-
-                            @if ($item->stok_produk > 0)
-                                Stok: {{ $item->stok_produk }} buket
-                            @else
-                                Stok habis
-                            @endif
-
-                        </div>
-
-
                         <!-- HARGA -->
                         <div class="product-price">
                             Rp{{ number_format($item->harga_produk, 0, ',', '.') }}
@@ -163,7 +149,6 @@
                             data-category="{{ $item->kategori->nama_kategori ?? 'Buket Pilihan' }}"
                             data-description="{{ $item->deskripsi_produk }}"
                             data-price="{{ $item->harga_produk }}"
-                            data-stock="{{ $item->stok_produk }}"
                             data-image="{{ asset($item->gambar) }}"
                         >
                             <i class="fa-regular fa-eye"></i>
@@ -226,20 +211,11 @@
                 <div class="modal-info-row">
 
                     <div class="modal-info-item">
-                        <i class="fa-solid fa-box"></i>
-
-                        <div>
-                            <small>Stok Produk</small>
-                            <strong id="modalStock"></strong>
-                        </div>
-                    </div>
-
-                    <div class="modal-info-item">
                         <i class="fa-solid fa-circle-check"></i>
 
                         <div>
-                            <small>Status</small>
-                            <strong id="modalStatus"></strong>
+                            <small>Ketersediaan</small>
+                            <strong id="modalStatus">Tersedia</strong>
                         </div>
                     </div>
 
@@ -282,8 +258,6 @@
                         </button>
 
                     </div>
-
-                    <small id="quantityInfo"></small>
 
                 </div>
 

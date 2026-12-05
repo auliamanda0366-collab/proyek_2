@@ -1,4 +1,3 @@
-
 // =====================================
 // TAC FLORISTRY - PROFILE JAVASCRIPT
 // =====================================
@@ -8,18 +7,14 @@ const $$ = selector => document.querySelectorAll(selector);
 
 let toastTimer;
 
-
-// =====================================
-// TOAST NOTIFICATION
-// =====================================
-
-function showToast(message) {
+function showToast(message, isError = false) {
     const toast = $('#profileToast');
+    if (!toast) return;
 
+    toast.style.color = isError ? '#b33345' : '';
     $('#toastMessage').textContent = message;
 
     clearTimeout(toastTimer);
-
     toast.classList.add('show');
 
     toastTimer = setTimeout(() => {
@@ -27,14 +22,12 @@ function showToast(message) {
     }, 3000);
 }
 
-
 // =====================================
 // MODAL
 // =====================================
 
 function openModal(id) {
     const modal = document.getElementById(id);
-
     if (!modal) return;
 
     modal.classList.add('show');
@@ -43,7 +36,6 @@ function openModal(id) {
 
 function closeModal(id) {
     const modal = document.getElementById(id);
-
     if (!modal) return;
 
     modal.classList.remove('show');
@@ -67,205 +59,84 @@ document.addEventListener('keydown', event => {
     }
 });
 
-
 // =====================================
-// EDIT PROFIL
-// =====================================
-
-function showEditProfile() {
-    $('#editName').value = $('#profileName').textContent;
-    $('#editEmail').value = $('#profileEmail').textContent;
-    $('#editPhone').value = $('#profilePhone').textContent;
-
-    openModal('editProfileModal');
-}
-
-$('#editProfileButton').addEventListener('click', showEditProfile);
-
-$('#personalInfoButton').addEventListener('click', showEditProfile);
-
-
-// =====================================
-// SIMPAN PROFIL
+// EDIT PROFIL MODAL
 // =====================================
 
-$('#profileForm').addEventListener('submit', event => {
-    event.preventDefault();
-
-    const name = $('#editName').value.trim();
-    const email = $('#editEmail').value.trim();
-    const phone = $('#editPhone').value.trim();
-
-    if (!name || !email || !phone) {
-        showToast('Lengkapi semua data profil.');
-        return;
-    }
-
-    const profile = { name, email, phone };
-
-    try {
-        localStorage.setItem(
-            'tac_profile',
-            JSON.stringify(profile)
-        );
-
-        $('#profileName').textContent = name;
-        $('#profileEmail').textContent = email;
-        $('#profilePhone').textContent = phone;
-
-        closeModal('editProfileModal');
-
-        showToast('Profil berhasil diperbarui!');
-
-    } catch (error) {
-        showToast('Gagal menyimpan profil.');
-    }
-});
-
+$('#editProfileButton')?.addEventListener('click', () => openModal('editProfileModal'));
+$('#personalInfoButton')?.addEventListener('click', () => openModal('editProfileModal'));
+$('#securityButton')?.addEventListener('click', () => openModal('securityModal'));
+$('#logoutButton')?.addEventListener('click', () => openModal('logoutModal'));
 
 // =====================================
-// LOAD DATA PROFIL
+// UPLOAD FOTO PROFIL KE LARAVEL
 // =====================================
 
-function loadProfile() {
-    try {
-        const saved = localStorage.getItem('tac_profile');
-
-        if (!saved) return;
-
-        const profile = JSON.parse(saved);
-
-        if (profile.name) {
-            $('#profileName').textContent = profile.name;
-        }
-
-        if (profile.email) {
-            $('#profileEmail').textContent = profile.email;
-        }
-
-        if (profile.phone) {
-            $('#profilePhone').textContent = profile.phone;
-        }
-
-    } catch (error) {
-        console.error('Gagal memuat profil:', error);
-    }
-}
-
-
-// =====================================
-// UPLOAD FOTO PROFIL
-// =====================================
-
-$('#uploadPhoto').addEventListener('change', event => {
+$('#uploadPhoto')?.addEventListener('change', async event => {
     const file = event.target.files[0];
-
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-        showToast('File harus berupa gambar.');
+        showToast('File harus berupa gambar.', true);
         return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-        showToast('Ukuran foto maksimal 2 MB.');
+        showToast('Ukuran foto maksimal 2 MB.', true);
         return;
     }
 
-    const reader = new FileReader();
+    const app = $('.profile-app');
+    const uploadUrl = app?.dataset.photoUrl;
+    const csrfToken = $('meta[name="csrf-token"]')?.content;
 
-    reader.onload = event => {
-        const imageData = event.target.result;
-
-        try {
-            localStorage.setItem(
-                'tac_profile_photo',
-                imageData
-            );
-
-            $('#profileImage').src = imageData;
-
-            showToast('Foto profil berhasil diperbarui!');
-
-        } catch (error) {
-            showToast('Foto gagal disimpan. Coba gambar lain.');
-        }
-    };
-
-    reader.readAsDataURL(file);
-});
-
-
-// =====================================
-// LOAD FOTO PROFIL
-// =====================================
-
-function loadProfilePhoto() {
-    const savedPhoto = localStorage.getItem(
-        'tac_profile_photo'
-    );
-
-    if (savedPhoto) {
-        $('#profileImage').src = savedPhoto;
+    if (!uploadUrl || !csrfToken) {
+        showToast('Konfigurasi upload tidak ditemukan.', true);
+        return;
     }
-}
 
+    const formData = new FormData();
+    formData.append('foto_profil', file);
 
-// =====================================
-// KEAMANAN AKUN
-// =====================================
-
-$('#securityButton').addEventListener('click', () => {
-    openModal('securityModal');
-});
-
-
-// =====================================
-// LOGOUT
-// =====================================
-
-$('#logoutButton').addEventListener('click', () => {
-    openModal('logoutModal');
-});
-
-$('#confirmLogout').addEventListener('click', () => {
-    closeModal('logoutModal');
-
-    showToast(
-        'Logout belum aktif. Hubungkan dengan autentikasi Laravel.'
-    );
-});
-
-
-// =====================================
-// BADGE KERANJANG
-// =====================================
-
-function updateCartCount() {
     try {
-        const cart = JSON.parse(
-            localStorage.getItem('tac_floristry_cart')
-        ) || [];
+        const response = await fetch(uploadUrl, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            body: formData,
+        });
 
-        const count = cart.reduce((total, item) => {
-            return total + Number(item.qty || 0);
-        }, 0);
+        const data = await response.json();
 
-        const badge = $('#navCartCount');
+        if (!response.ok) {
+            showToast(data.message || 'Gagal mengunggah foto profil.', true);
+            return;
+        }
 
-        badge.textContent = count;
-        badge.style.display = count > 0 ? 'flex' : 'none';
-
+        $('#profileImage').src = data.photo_url + '?t=' + Date.now();
+        showToast(data.message || 'Foto profil berhasil diperbarui!');
     } catch (error) {
-        $('#navCartCount').style.display = 'none';
+        showToast('Terjadi kesalahan saat mengunggah foto.', true);
     }
-}
-
+});
 
 // =====================================
-// INITIALIZATION
+// INITIALIZATION (FLASH MESSAGE / MODAL)
 // =====================================
 
-loadProfile();
-loadProfilePhoto();
-updateCartCount();
+document.addEventListener('DOMContentLoaded', () => {
+    const app = $('.profile-app');
+    if (!app) return;
+
+    if (app.dataset.success) {
+        showToast(app.dataset.success);
+    } else if (app.dataset.error) {
+        showToast(app.dataset.error, true);
+    }
+
+    if (app.dataset.openModal) {
+        openModal(app.dataset.openModal);
+    }
+});

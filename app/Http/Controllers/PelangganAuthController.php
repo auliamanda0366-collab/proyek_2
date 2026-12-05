@@ -9,17 +9,17 @@ use Illuminate\Validation\Rules\Password;
 
 class PelangganAuthController extends Controller
 {
-    // Halaman registrasi
+    // Halaman registrasi pelanggan
     public function register()
     {
         if (session()->has('id_pelanggan')) {
             return redirect()->route('beranda');
         }
 
-        return view('auth.register');
+        return view('pelanggan.auth.register');
     }
 
-    // Proses registrasi
+    // Proses registrasi pelanggan
     public function storeRegister(Request $request)
     {
         $validated = $request->validate([
@@ -45,6 +45,9 @@ class PelangganAuthController extends Controller
         session([
             'id_pelanggan' => $pelanggan->id_pelanggan,
             'nama_pelanggan' => $pelanggan->nama,
+            'email_pelanggan' => $pelanggan->email,
+            'no_hp_pelanggan' => $pelanggan->no_hp,
+            'alamat_pelanggan' => $pelanggan->alamat,
         ]);
 
         $request->session()->regenerate();
@@ -53,17 +56,17 @@ class PelangganAuthController extends Controller
             ->with('success', 'Registrasi berhasil! Selamat datang di TAC Floristry.');
     }
 
-    // Halaman login
+    // Halaman login pelanggan
     public function login()
     {
         if (session()->has('id_pelanggan')) {
             return redirect()->route('beranda');
         }
 
-        return view('auth.login');
+        return view('pelanggan.auth.login');
     }
 
-    // Proses login
+    // Proses login pelanggan
     public function storeLogin(Request $request)
     {
         $credentials = $request->validate([
@@ -71,15 +74,9 @@ class PelangganAuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $pelanggan = Pelanggan::where(
-            'email',
-            $credentials['email']
-        )->first();
+        $pelanggan = Pelanggan::where('email', $credentials['email'])->first();
 
-        if (!$pelanggan || !Hash::check(
-            $credentials['password'],
-            $pelanggan->password
-        )) {
+        if (!$pelanggan || !Hash::check($credentials['password'], $pelanggan->password)) {
             return back()
                 ->withErrors([
                     'email' => 'Email atau password yang kamu masukkan salah.',
@@ -90,6 +87,9 @@ class PelangganAuthController extends Controller
         session([
             'id_pelanggan' => $pelanggan->id_pelanggan,
             'nama_pelanggan' => $pelanggan->nama,
+            'email_pelanggan' => $pelanggan->email,
+            'no_hp_pelanggan' => $pelanggan->no_hp,
+            'alamat_pelanggan' => $pelanggan->alamat,
         ]);
 
         $request->session()->regenerate();
@@ -98,12 +98,15 @@ class PelangganAuthController extends Controller
             ->with('success', 'Berhasil login. Selamat berbelanja!');
     }
 
-    // Logout
+    // Logout pelanggan
     public function logout(Request $request)
     {
         $request->session()->forget([
             'id_pelanggan',
             'nama_pelanggan',
+            'email_pelanggan',
+            'no_hp_pelanggan',
+            'alamat_pelanggan',
         ]);
 
         $request->session()->regenerateToken();

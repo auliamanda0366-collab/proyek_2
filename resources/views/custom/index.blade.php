@@ -17,10 +17,12 @@
 </head>
 <body>
 
-<div class="custom-app">
+<div class="custom-app"
+     data-cart-url="{{ route('pesanan.index') }}"
+     data-image-base="{{ asset('images') }}">
 
     <!-- HEADER GLOBAL -->
-    @include('components.header')
+    @include('components.header', ['showCart' => true])
 
     <main class="custom-main">
 
@@ -172,13 +174,13 @@
                 </button>
 
 
-                <button type="button" class="category-option category-wide"
+                <button type="button" class="category-option"
                     data-category="Kombinasi Boneka Graduation"
                     data-description="Boneka kelulusan premium berbunga"
                     data-price="35000">
 
                     <span class="category-icon">
-                        <i class="fa-solid fa-car-side"></i>
+                        <i class="fa-solid fa-graduation-cap"></i>
                     </span>
 
                     <span>
@@ -188,6 +190,32 @@
 
                 </button>
 
+
+                <button type="button" class="category-option"
+                    data-category="custom"
+                    data-description="Sesuai keinginanmu"
+                    data-price="20000">
+
+                    <span class="category-icon">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </span>
+
+                    <span>
+                        <strong>Custom Kreasi ✨</strong>
+                        <small>Tulis isi buket sendiri</small>
+                    </span>
+
+                </button>
+
+            </div>
+
+            <div class="custom-field-box" id="customCategoryInput">
+                <label for="customCategoryValue">Tuliskan kategori / isi buket yang kamu mau</label>
+                <input
+                    type="text"
+                    id="customCategoryValue"
+                    placeholder="Contoh: Buket Skincare, Polaroid + Cokelat, 15 Lembar Uang"
+                >
             </div>
 
         </section>
@@ -201,7 +229,7 @@
 
                 <h2>Ukuran</h2>
 
-                <small>Medium</small>
+                <small id="selectedSizeName">Medium</small>
             </div>
 
             <div class="size-options">
@@ -253,6 +281,31 @@
 
                 </label>
 
+
+                <label class="size-option">
+
+                    <input type="radio" name="size" value="custom" data-price="175000">
+
+                    <span class="radio-circle"></span>
+
+                    <span class="size-description">
+                        <strong>Custom Ukuran ✨</strong>
+                        <small>Tentukan jumlah tangkai atau ukuran buket sesuai maumu</small>
+                    </span>
+
+                    <strong class="size-price">Mulai Rp 175.000</strong>
+
+                </label>
+
+            </div>
+
+            <div class="custom-field-box" id="customSizeInput">
+                <label for="customSizeValue">Tuliskan detail ukuran / jumlah tangkai</label>
+                <input
+                    type="text"
+                    id="customSizeValue"
+                    placeholder="Contoh: Jumbo 25 tangkai, Tinggi ±60 cm, atau Mini 3 tangkai"
+                >
             </div>
 
         </section>
@@ -314,6 +367,24 @@
                     <small>White</small>
                 </button>
 
+                <button type="button" class="color-option"
+                    data-color="custom">
+                    <span class="color-circle rainbow"></span>
+                    <small>Custom</small>
+                </button>
+
+            </div>
+
+            <div class="custom-field-box" id="customColorInput">
+                <label for="customColorValue">Pilih atau tuliskan kombinasi warna yang diinginkan</label>
+                <div class="color-picker-row">
+                    <input type="color" id="customColorPicker" value="#d4778a" title="Pilih warna utama">
+                    <input
+                        type="text"
+                        id="customColorValue"
+                        placeholder="Contoh: Hitam & Gold, Maroon Cream, Pastel Mix"
+                    >
+                </div>
             </div>
 
         </section>
@@ -354,6 +425,25 @@
 
                     </button>
 
+                    <button type="button"
+                        class="wrapping-option"
+                        data-wrapping="custom"
+                        data-price="10000">
+
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        Custom Wrapping ✨
+
+                    </button>
+
+                </div>
+
+                <div class="custom-field-box" id="customWrappingInput">
+                    <label for="customWrappingValue">Tuliskan jenis / warna kertas wrapping yang diinginkan</label>
+                    <input
+                        type="text"
+                        id="customWrappingValue"
+                        placeholder="Contoh: Tile Jaring Putih, Kertas Hitam List Gold, Box Mika"
+                    >
                 </div>
 
             </div>
@@ -392,6 +482,24 @@
 
                     </button>
 
+                    <button type="button"
+                        class="ribbon-option"
+                        data-ribbon="custom"
+                        data-price="5000">
+
+                        Custom Pita ✨
+
+                    </button>
+
+                </div>
+
+                <div class="custom-field-box" id="customRibbonInput">
+                    <label for="customRibbonValue">Tuliskan model / warna pita yang diinginkan</label>
+                    <input
+                        type="text"
+                        id="customRibbonValue"
+                        placeholder="Contoh: Pita Organza Putih, Pita Hitam Polos, Pita Sablon Nama"
+                    >
                 </div>
 
             </div>
@@ -496,6 +604,21 @@
                         💌 Anniversary
                     </button>
 
+                    <button type="button"
+                        class="theme-option"
+                        data-theme="custom">
+                        ✨ Custom Tema
+                    </button>
+
+                </div>
+
+                <div class="custom-field-box" id="customThemeInput">
+                    <label for="customThemeValue">Tuliskan tema kartu ucapan</label>
+                    <input
+                        type="text"
+                        id="customThemeValue"
+                        placeholder="Contoh: Sempro, Sidang Skripsi, Lamaran, Thank You, Cepat Sembuh"
+                    >
                 </div>
 
             </div>
