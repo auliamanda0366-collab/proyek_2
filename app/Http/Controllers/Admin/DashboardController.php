@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Pelanggan;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // Mengambil jumlah pelanggan dari database
-        $totalCustomers = User::where('role', 'customer')->count();
+        // Mengambil jumlah pelanggan dari tabel pelanggan
+        $totalCustomers = Pelanggan::count();
 
         // Data sementara sampai tabel transaksi terhubung
         $grossSales = 28450000;

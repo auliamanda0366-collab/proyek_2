@@ -2,20 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Models\Pelanggan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // Halaman registrasi
+    // Halaman registrasi pelanggan
     public function register()
     {
         return view('auth.register');
     }
 
-    // Proses registrasi
+    // Proses registrasi pelanggan
     public function storeRegister(Request $request)
     {
         $isEmail = filter_var(
@@ -27,21 +27,22 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
 
             'contact' => $isEmail
-                ? 'required|email|unique:users,email'
-                : 'required|string|max:20|unique:users,phone',
+                ? 'required|email|unique:pelanggan,email'
+                : 'required|string|max:20|unique:pelanggan,no_hp',
 
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
+        // Menyimpan pelanggan ke tabel pelanggan
+        $pelanggan = Pelanggan::create([
+            'nama' => $request->name,
             'email' => $isEmail ? $request->contact : null,
-            'phone' => $isEmail ? null : $request->contact,
+            'no_hp' => $isEmail ? null : $request->contact,
             'password' => Hash::make($request->password),
-            'role' => 'customer',
         ]);
 
-        Auth::login($user);
+        // Login otomatis setelah registrasi
+        Auth::guard('web')->login($pelanggan);
 
         $request->session()->regenerate();
 
@@ -55,7 +56,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    // Proses login
+    // Proses login pelanggan dan admin
     public function storeLogin(Request $request)
     {
         $request->validate([
@@ -65,40 +66,47 @@ class AuthController extends Controller
 
         $contact = $request->contact;
 
-        // Menentukan apakah pengguna login dengan email atau nomor HP
-        $field = filter_var($contact, FILTER_VALIDATE_EMAIL)
-            ? 'email'
-            : 'phone';
+        $isEmail = filter_var(
+            $contact,
+            FILTER_VALIDATE_EMAIL
+        );
 
-        // Memeriksa email/nomor HP dan password
-        if (Auth::attempt([
-            $field => $contact,
+        // Menentukan kolom login pelanggan
+        $fieldPelanggan = $isEmail ? 'email' : 'no_hp';
+
+        // Menentukan kolom login admin
+        $fieldAdmin = $isEmail ? 'email' : 'phone';
+
+        // Memeriksa akun pelanggan
+        $pelangganCredentials = [
+            $fieldPelanggan => $contact,
             'password' => $request->password,
-        ])) {
+        ];
 
-            // Memperbarui session
+        if (Auth::guard('web')->attempt($pelangganCredentials)) {
             $request->session()->regenerate();
 
-            $user = Auth::user();
-
-            // Jika pengguna adalah admin
-            if ($user->role === 'admin') {
-                return redirect()->route('admin.dashboard')
-                    ->with(
-                        'success',
-                        'Selamat datang di Dashboard Admin TAC Floristry!'
-                    );
-            }
-
-            // Jika pengguna adalah pelanggan
             return redirect('/')
+                ->with('success', 'Berhasil login ke akun TAC Floristry!');
+        }
+
+        // Jika bukan pelanggan, periksa akun admin
+        $adminCredentials = [
+            $fieldAdmin => $contact,
+            'password' => $request->password,
+        ];
+
+        if (Auth::guard('admin')->attempt($adminCredentials)) {
+            $request->session()->regenerate();
+
+            return redirect()->route('admin.dashboard')
                 ->with(
                     'success',
-                    'Berhasil login ke akun TAC Floristry!'
+                    'Selamat datang di Dashboard Admin TAC Floristry!'
                 );
         }
 
-        // Jika login gagal
+        // Jika email/nomor HP atau password salah
         return back()
             ->withErrors([
                 'contact' => 'Email/nomor WhatsApp atau kata sandi salah.',
@@ -109,7 +117,11 @@ class AuthController extends Controller
     // Proses logout
     public function logout(Request $request)
     {
-        Auth::logout();
+        if (Auth::guard('admin')->check()) {
+            Auth::guard('admin')->logout();
+        } else {
+            Auth::guard('web')->logout();
+        }
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
