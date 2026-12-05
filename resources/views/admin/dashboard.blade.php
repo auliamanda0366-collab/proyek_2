@@ -155,31 +155,23 @@
             </div>
         </a>
 
-        <div class="flex items-center gap-5">
-
-            <!-- Notifikasi -->
-            <button type="button"
-                    class="relative rounded-full p-2 text-mauve hover:bg-pink-50"
-                    aria-label="Notifikasi">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor"
-                     viewBox="0 0 24 24" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-4.5-5.8V4a1.5 1.5 0 0 0-3 0v1.2A6 6 0 0 0 6 11v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 0 1-6 0"/>
-                </svg>
-
-                <span class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-mauve text-[11px] font-bold text-white">
-                    4
-                </span>
-            </button>
-
+        <div class="flex items-center gap-3">
             <!-- Avatar -->
-            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-pink-100 text-mauve">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor"
+            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-pink-100 text-mauve">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor"
                      viewBox="0 0 24 24" stroke-width="1.7">
                     <path stroke-linecap="round" stroke-linejoin="round"
                           d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>
                 </svg>
             </div>
+
+            <form action="{{ route('admin.logout') }}" method="POST">
+                @csrf
+                <button type="submit"
+                        class="rounded-full bg-pink-50 px-4 py-2 text-xs font-semibold text-mauve hover:bg-pink-100">
+                    Logout
+                </button>
+            </form>
         </div>
     </div>
 </header>
@@ -551,72 +543,7 @@
 </main>
 
 
-<!-- BOTTOM NAVIGATION -->
-<nav class="fixed bottom-0 left-0 right-0 z-40 border-t border-pink-100 bg-white/95 backdrop-blur">
-
-    <div class="mx-auto grid max-w-6xl grid-cols-4 px-2 py-3">
-
-        <!-- Beranda -->
-        <a href="{{ url('/admin/dashboard') }}"
-           class="flex flex-col items-center gap-1 text-mauve">
-
-            <svg class="h-6 w-6" fill="none" stroke="currentColor"
-                 viewBox="0 0 24 24" stroke-width="1.8">
-                <path d="M3 10h18l-2-6H5zM5 10v10h14V10M9 20v-6h6v6"/>
-            </svg>
-
-            <span class="text-xs font-semibold">Beranda</span>
-        </a>
-
-
-        <!-- Produk -->
-        <a href="{{ url('/admin/produk') }}"
-           class="flex flex-col items-center gap-1 text-muted">
-
-            <svg class="h-6 w-6" fill="none" stroke="currentColor"
-                 viewBox="0 0 24 24" stroke-width="1.8">
-                <path d="M12 21v-8m0 0C5 13 4 8 4 5c5 0 8 2 8 8zm0 0c0-6 4-9 8-9 0 5-2 9-8 9zM7 21h10"/>
-            </svg>
-
-            <span class="text-xs">Produk</span>
-        </a>
-
-
-        <!-- Pelanggan -->
-        <a href="{{ route('admin.users.index') }}"
-           class="flex flex-col items-center gap-1 text-muted">
-
-            <svg class="h-6 w-6" fill="none" stroke="currentColor"
-                 viewBox="0 0 24 24" stroke-width="1.8">
-                <circle cx="9" cy="8" r="3"/>
-                <path d="M3 20v-2a6 6 0 0 1 12 0v2z"/>
-                <path d="M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1h-4"/>
-            </svg>
-
-            <span class="text-xs">Pelanggan</span>
-        </a>
-
-
-        <!-- Pesanan -->
-        <a href="{{ route('admin.pesanan.index') }}"
-           class="relative flex flex-col items-center gap-1 text-muted">
-
-            <div class="relative">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor"
-                     viewBox="0 0 24 24" stroke-width="1.8">
-                    <path d="M5 8h14l1 13H4zM9 8V5a3 3 0 0 1 6 0v3"/>
-                </svg>
-
-                <span class="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-pinkmain text-[9px] font-bold text-white">
-                    12
-                </span>
-            </div>
-
-            <span class="text-xs">Pesanan</span>
-        </a>
-
-    </div>
-</nav>
+@include('admin.components.bottom-nav')
 
 
 <!-- ALPINE DATA -->

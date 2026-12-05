@@ -1,11 +1,11 @@
-
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\PesananController;
-use App\Http\Controllers\Admin\DashboardController;
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+| Memisahkan route untuk bagian User (Pelanggan) dan bagian Admin.
+*/
 
 // Halaman utama
 Route::get('/', function () {

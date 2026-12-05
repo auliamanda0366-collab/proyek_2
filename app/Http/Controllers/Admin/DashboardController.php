@@ -12,7 +12,7 @@ class DashboardController extends Controller
         // Mengambil jumlah pelanggan dari tabel pelanggan
         $totalCustomers = Pelanggan::count();
 
-        // Data sementara sampai tabel transaksi terhubung
+        // Data sementara sampai tabel transaksi terhubung penuh
         $grossSales = 28450000;
 
         $dailySales = [
@@ -36,28 +36,28 @@ class DashboardController extends Controller
                 'percentage' => 44,
                 'amount' => 15200000,
                 'orders' => 62,
-                'color' => '#98465D'
+                'color' => '#98465D',
             ],
             [
                 'name' => 'Custom Money Bouquets',
                 'percentage' => 29,
                 'amount' => 9800000,
                 'orders' => 34,
-                'color' => '#D77D91'
+                'color' => '#D77D91',
             ],
             [
                 'name' => 'Graduation Specials',
                 'percentage' => 18,
                 'amount' => 6100000,
                 'orders' => 28,
-                'color' => '#526B50'
+                'color' => '#526B50',
             ],
             [
                 'name' => 'Snack & Mini Keepsakes',
                 'percentage' => 9,
                 'amount' => 3100000,
                 'orders' => 18,
-                'color' => '#A39A96'
+                'color' => '#A39A96',
             ],
         ];
 
@@ -67,14 +67,14 @@ class DashboardController extends Controller
                 'date' => '24 Mei 2025, 10:18 WIB',
                 'amount' => 235000,
                 'method' => 'QRIS',
-                'status' => 'Selesai'
+                'status' => 'Selesai',
             ],
             [
                 'order' => '#BLM-20251',
                 'date' => '24 Mei 2025, 09:40 WIB',
                 'amount' => 210000,
                 'method' => 'Transfer Bank',
-                'status' => 'Selesai'
+                'status' => 'Selesai',
             ],
         ];
 

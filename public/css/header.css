@@ -1,0 +1,235 @@
+
+/* ==============================
+   HEADER GLOBAL TAC FLORISTRY
+============================== */
+
+.main-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #f0dfe3;
+    box-sizing: border-box;
+}
+
+/* BRAND */
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+}
+
+.header-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background: #f9e5e8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.header-logo-tac {
+    font-size: 15px;
+    font-weight: 700;
+    color: #934e61;
+    line-height: 1.1;
+}
+
+.header-logo-floristry {
+    font-size: 9px;
+    font-style: italic;
+    color: #934e61;
+}
+
+.header-brand-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    color: #49313a;
+    margin: 0;
+}
+
+.header-brand-text p {
+    font-size: 11px;
+    color: #a17e88;
+    margin: 4px 0 0;
+}
+
+/* HEADER ACTIONS */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/* CART */
+
+.header-cart {
+    position: relative;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: #fff0f3;
+    color: #934e61;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    text-decoration: none;
+}
+
+.header-cart .cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: #ad526e;
+    color: white;
+    font-size: 10px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+/* USER */
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff0f3;
+    padding: 9px 14px;
+    border-radius: 30px;
+}
+
+.header-user-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #ad526e;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.header-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.header-user-info span {
+    font-size: 11px;
+    color: #a17e88;
+}
+
+.header-user-info strong {
+    font-size: 13px;
+    color: #754354;
+}
+
+/* LOGOUT */
+
+.header-user form {
+    margin: 0;
+}
+
+.header-logout {
+    border: none;
+    background: transparent;
+    color: #934e61;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 7px;
+}
+
+/* LOGIN */
+
+.header-login {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background: #ad526e;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .main-header {
+        padding: 15px 0;
+        margin-bottom: 20px;
+    }
+
+    .header-logo {
+        width: 43px;
+        height: 43px;
+    }
+
+    .header-brand {
+        gap: 9px;
+    }
+
+    .header-brand-text h2 {
+        font-size: 15px;
+    }
+
+    .header-brand-text p {
+        font-size: 9px;
+    }
+
+    .header-actions {
+        gap: 9px;
+    }
+
+    .header-user {
+        gap: 6px;
+        padding: 7px 9px;
+    }
+
+    .header-user-icon {
+        width: 29px;
+        height: 29px;
+        font-size: 12px;
+    }
+
+    .header-user-info span {
+        font-size: 9px;
+    }
+
+    .header-user-info strong {
+        font-size: 10px;
+        max-width: 85px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .header-cart {
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+    }
+
+    .header-logout {
+        font-size: 13px;
+        padding: 4px;
+    }
+}
