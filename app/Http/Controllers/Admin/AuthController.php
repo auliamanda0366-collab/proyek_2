@@ -3,18 +3,64 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
     public function login()
     {
-        if (Auth::check() && Auth::user()->role === 'admin') {
+        if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.dashboard');
         }
 
         return view('admin.auth.login');
+    }
+
+    public function register()
+    {
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('admin.auth.register');
+    }
+
+    public function storeRegister(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:100|unique:admin,email',
+            'phone' => 'nullable|string|max:20|unique:admin,phone',
+            'password' => [
+                'required',
+                'confirmed',
+                Password::min(8),
+            ],
+        ], [
+            'name.required' => 'Nama lengkap admin wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.unique' => 'Email admin tersebut sudah terdaftar.',
+            'phone.unique' => 'Nomor WhatsApp tersebut sudah terdaftar pada akun admin lain.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+        $admin = Admin::create([
+            'name' => trim($validated['name']),
+            'email' => strtolower(trim($validated['email'])),
+            'phone' => $request->filled('phone') ? trim((string) $validated['phone']) : null,
+            'password' => Hash::make($validated['password']),
+            'role' => 'admin',
+        ]);
+
+        Auth::guard('admin')->login($admin);
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'Akun admin berhasil dibuat! Selamat datang di Dashboard TAC Floristry.');
     }
 
     public function storeLogin(Request $request)
@@ -24,24 +70,31 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $contact = $request->contact;
+        $contact = trim((string) $request->contact);
         $field = filter_var($contact, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+        $plainPassword = (string) $request->password;
 
-        if (Auth::attempt([
-            $field => $contact,
-            'password' => $request->password,
-        ])) {
-            $request->session()->regenerate();
+        $admin = Admin::where($field, $contact)->first();
+        $isValid = false;
 
-            if (Auth::user()->role !== 'admin') {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+        if ($admin) {
+            $stored = (string) ($admin->password ?? '');
+            $isBcrypt = str_starts_with($stored, '$2y$')
+                || str_starts_with($stored, '$2a$')
+                || str_starts_with($stored, '$2b$');
 
-                return back()
-                    ->withErrors(['contact' => 'Akun ini bukan akun admin.'])
-                    ->onlyInput('contact');
+            if ($isBcrypt) {
+                $isValid = Hash::check($plainPassword, $stored);
+            } elseif ($stored !== '' && hash_equals($stored, $plainPassword)) {
+                $isValid = true;
+                $admin->password = Hash::make($plainPassword);
+                $admin->save();
             }
+        }
+
+        if ($isValid) {
+            Auth::guard('admin')->login($admin);
+            $request->session()->regenerate();
 
             return redirect()->intended(route('admin.dashboard'))
                 ->with('success', 'Selamat datang di Dashboard Admin TAC Floristry!');
@@ -54,7 +107,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::logout();
+        Auth::guard('admin')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

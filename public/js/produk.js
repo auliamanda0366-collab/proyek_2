@@ -3,6 +3,7 @@
 // =====================================
 
 let selectedProduct = null;
+let selectedSize = 'Small';
 let modalQuantity = 1;
 let toastTimer;
 
@@ -76,6 +77,7 @@ function saveCart(cart) {
     );
 
     updateCartCount();
+    window.dispatchEvent(new Event('cartUpdated'));
 }
 
 
@@ -104,13 +106,22 @@ function updateCartCount() {
 
 function showProductDetail(button) {
     const modal = document.getElementById('productModal');
+    const fallbackPrice = Number(button.dataset.price || 0);
+    const priceSmall = button.dataset.priceSmall !== undefined ? Number(button.dataset.priceSmall) : fallbackPrice;
+    const priceMedium = button.dataset.priceMedium !== undefined ? Number(button.dataset.priceMedium) : fallbackPrice;
+    const priceLarge = button.dataset.priceLarge !== undefined ? Number(button.dataset.priceLarge) : fallbackPrice;
 
     selectedProduct = {
         id: String(button.dataset.id),
         name: button.dataset.name,
         category: button.dataset.category,
         description: button.dataset.description,
-        price: Number(button.dataset.price),
+        price: priceSmall,
+        prices: {
+            Small: priceSmall,
+            Medium: priceMedium,
+            Large: priceLarge
+        },
         image: button.dataset.image
     };
 
@@ -128,8 +139,14 @@ function showProductDetail(button) {
     document.getElementById('modalDescription').textContent =
         selectedProduct.description || 'Belum ada deskripsi produk.';
 
-    document.getElementById('modalPrice').textContent =
-        formatRupiah(selectedProduct.price);
+    const smallEl = document.getElementById('sizePriceSmall');
+    const mediumEl = document.getElementById('sizePriceMedium');
+    const largeEl = document.getElementById('sizePriceLarge');
+    if (smallEl) smallEl.textContent = formatRupiah(priceSmall);
+    if (mediumEl) mediumEl.textContent = formatRupiah(priceMedium);
+    if (largeEl) largeEl.textContent = formatRupiah(priceLarge);
+
+    selectModalSize('Small');
 
     document.getElementById('modalStatus').textContent =
         'Tersedia';
@@ -145,6 +162,29 @@ function showProductDetail(button) {
 
     modal.classList.add('show');
     document.body.style.overflow = 'hidden';
+}
+
+function selectModalSize(size) {
+    if (!selectedProduct || !selectedProduct.prices) return;
+    const validSize = Object.prototype.hasOwnProperty.call(selectedProduct.prices, size) ? size : 'Small';
+    selectedSize = validSize;
+    selectedProduct.price = Number(selectedProduct.prices[validSize] || 0);
+
+    const priceEl = document.getElementById('modalPrice');
+    if (priceEl) {
+        priceEl.textContent = formatRupiah(selectedProduct.price);
+    }
+
+    const sizeLabelEl = document.getElementById('modalSelectedSizeLabel');
+    if (sizeLabelEl) {
+        sizeLabelEl.textContent = 'Ukuran ' + validSize;
+    }
+
+    document.querySelectorAll('.modal-size-btn').forEach(btn => {
+        const isActive = btn.dataset.size === validSize;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
 }
 
 
@@ -206,18 +246,26 @@ function addToCart() {
     if (!selectedProduct) return;
 
     let cart = getCart();
+    const cartItemId = selectedProduct.id + '-' + selectedSize;
+    const activePrice = selectedProduct.prices && selectedProduct.prices[selectedSize] !== undefined
+        ? Number(selectedProduct.prices[selectedSize])
+        : Number(selectedProduct.price);
 
     const existingProduct = cart.find(item =>
-        String(item.id) === String(selectedProduct.id)
+        String(item.id) === String(cartItemId)
     );
 
     if (existingProduct) {
         existingProduct.qty += modalQuantity;
+        existingProduct.price = activePrice;
     } else {
         cart.push({
-            id: selectedProduct.id,
-            name: selectedProduct.name,
-            price: selectedProduct.price,
+            id: cartItemId,
+            productId: selectedProduct.id,
+            name: selectedProduct.name + ' (' + selectedSize + ')',
+            size: selectedSize,
+            details: 'Ukuran: ' + selectedSize,
+            price: activePrice,
             image: selectedProduct.image,
             qty: modalQuantity
         });
@@ -226,7 +274,7 @@ function addToCart() {
     saveCart(cart);
 
     showToast(
-        selectedProduct.name + ' berhasil ditambahkan ke keranjang!',
+        selectedProduct.name + ' (' + selectedSize + ') berhasil ditambahkan ke keranjang!',
         'Berhasil ditambahkan!'
     );
 

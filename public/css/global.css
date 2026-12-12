@@ -7,12 +7,14 @@
 
 html {
     scroll-behavior: smooth;
+    overflow-x: clip;
 }
 
 body {
     background: #fff8f8;
     color: #45383a;
     font-family: 'DM Sans', sans-serif;
+    overflow-x: clip;
 }
 
 img {
@@ -222,7 +224,8 @@ a {
     color: #a34e65;
 }
 
-.bottom-nav .cart-count {
+.bottom-nav .cart-count,
+.bottom-nav .order-badge {
     position: absolute;
     top: 2px;
     right: 23%;
@@ -241,12 +244,19 @@ a {
     color: white;
 
     font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.bottom-nav .order-badge {
+    display: inline-flex;
 }
 
 @media (max-width: 480px) {
     .bottom-nav {
         height: 68px;
         padding: 4px 8px;
+        padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
     }
 
     .bottom-nav .nav-item {
@@ -257,5 +267,21 @@ a {
 
     .bottom-nav .nav-item i {
         font-size: 17px;
+    }
+
+    .bottom-nav .cart-count,
+    .bottom-nav .order-badge {
+        right: 16%;
+    }
+}
+
+@media (max-width: 360px) {
+    .bottom-nav .nav-item {
+        font-size: 9px;
+        padding: 4px 2px;
+    }
+
+    .bottom-nav .order-badge {
+        right: 12%;
     }
 }

@@ -37,6 +37,24 @@
             </p>
         </section>
 
+        <!-- TOMBOL CUSTOM BUKET -->
+        <section class="catalog-custom-banner">
+            <div class="catalog-custom-info">
+                <div class="catalog-custom-icon">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div class="catalog-custom-text">
+                    <h2>Ingin Buket Sesuai Keinginanmu?</h2>
+                    <p>Rancang warna, ukuran, wrapping, pita, hingga target budget sendiri.</p>
+                </div>
+            </div>
+
+            <a href="{{ route('custom.index') }}" class="catalog-custom-btn">
+                <span>Buat Custom Buket</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </section>
+
 
         <!-- SEARCH -->
         <section class="search-section">
@@ -100,13 +118,17 @@
         <section class="product-grid" id="produk">
 
             @forelse ($produk as $item)
+                @php
+                    $varianHarga = ($varianHargaMap[$item->id_produk] ?? null) ?: \App\Support\ProdukVarianHarga::getForProduk($item);
+                    $minHarga = \App\Support\ProdukVarianHarga::minPrice($varianHarga);
+                @endphp
 
                 <article
                     class="product-card"
                     data-category="{{ $item->id_kategori }}"
                     data-name="{{ strtolower($item->nama_produk) }}"
                     data-description="{{ strtolower($item->deskripsi_produk ?? '') }}"
-                    data-price="{{ $item->harga_produk }}"
+                    data-price="{{ $minHarga }}"
                 >
 
                     <div class="product-image">
@@ -132,9 +154,24 @@
                         </p>
 
 
-                        <!-- HARGA -->
+                        <!-- HARGA & VARIAN 3 UKURAN -->
                         <div class="product-price">
-                            Rp{{ number_format($item->harga_produk, 0, ',', '.') }}
+                            {{ \App\Support\ProdukVarianHarga::formatRange($varianHarga) }}
+                        </div>
+
+                        <div class="product-size-list" aria-label="Pilihan ukuran dan harga">
+                            <span class="product-size-pill">
+                                <strong>S</strong>
+                                <span>Rp{{ number_format($varianHarga['small'], 0, ',', '.') }}</span>
+                            </span>
+                            <span class="product-size-pill">
+                                <strong>M</strong>
+                                <span>Rp{{ number_format($varianHarga['medium'], 0, ',', '.') }}</span>
+                            </span>
+                            <span class="product-size-pill">
+                                <strong>L</strong>
+                                <span>Rp{{ number_format($varianHarga['large'], 0, ',', '.') }}</span>
+                            </span>
                         </div>
 
 
@@ -148,11 +185,14 @@
                             data-name="{{ $item->nama_produk }}"
                             data-category="{{ $item->kategori->nama_kategori ?? 'Buket Pilihan' }}"
                             data-description="{{ $item->deskripsi_produk }}"
-                            data-price="{{ $item->harga_produk }}"
+                            data-price="{{ $minHarga }}"
+                            data-price-small="{{ $varianHarga['small'] }}"
+                            data-price-medium="{{ $varianHarga['medium'] }}"
+                            data-price-large="{{ $varianHarga['large'] }}"
                             data-image="{{ asset($item->gambar) }}"
                         >
                             <i class="fa-regular fa-eye"></i>
-                            Lihat Detail
+                            Pilih Ukuran &amp; Detail
                         </button>
 
                     </div>
@@ -202,7 +242,51 @@
 
                 <h2 id="modalName"></h2>
 
-                <div class="modal-price" id="modalPrice"></div>
+                <div class="modal-price-wrap">
+                    <div class="modal-price" id="modalPrice"></div>
+                    <span class="modal-selected-size-badge" id="modalSelectedSizeLabel">Ukuran Small</span>
+                </div>
+
+                <div class="modal-divider"></div>
+
+                <!-- PILIH UKURAN (SMALL, MEDIUM, LARGE) -->
+                <div class="modal-size-section">
+                    <h3>Pilih Ukuran Buket</h3>
+                    <div class="modal-size-options" role="group" aria-label="Pilih ukuran buket">
+                        <button
+                            type="button"
+                            class="modal-size-btn active"
+                            data-size="Small"
+                            aria-pressed="true"
+                            onclick="selectModalSize('Small')"
+                        >
+                            <span class="size-name">Small</span>
+                            <span class="size-price" id="sizePriceSmall">Rp0</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="modal-size-btn"
+                            data-size="Medium"
+                            aria-pressed="false"
+                            onclick="selectModalSize('Medium')"
+                        >
+                            <span class="size-name">Medium</span>
+                            <span class="size-price" id="sizePriceMedium">Rp0</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="modal-size-btn"
+                            data-size="Large"
+                            aria-pressed="false"
+                            onclick="selectModalSize('Large')"
+                        >
+                            <span class="size-name">Large</span>
+                            <span class="size-price" id="sizePriceLarge">Rp0</span>
+                        </button>
+                    </div>
+                </div>
 
                 <div class="modal-divider"></div>
 

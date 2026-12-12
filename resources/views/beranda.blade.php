@@ -21,7 +21,14 @@
 <body>
 
 <div class="container">
-    @include('components.header')
+    @include('components.header', ['showCart' => true])
+
+    @if(session('success'))
+        <div style="margin: 0 5% 18px; padding: 13px 18px; border-radius: 16px; background: #e4f5e8; color: #26733b; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
 
     <!-- HERO -->
     <section class="hero">
@@ -147,8 +154,11 @@
         <div class="product-list">
 
             @forelse ($produk as $item)
+                @php
+                    $varianHarga = ($varianHargaMap[$item->id_produk] ?? null) ?: \App\Support\ProdukVarianHarga::getForProduk($item);
+                @endphp
 
-                <div class="product-card">
+                <a href="{{ route('produk.index') }}" class="product-card">
 
                     <img
                         src="{{ asset($item->gambar) }}"
@@ -162,12 +172,16 @@
                         </h3>
 
                         <p>
-                            Rp{{ number_format($item->harga_produk, 0, ',', '.') }}
+                            {{ \App\Support\ProdukVarianHarga::formatRange($varianHarga) }}
                         </p>
+
+                        <small style="display:block; margin-top:4px; font-size:11px; color:#8b777c; font-weight:600;">
+                            Small &bull; Medium &bull; Large
+                        </small>
 
                     </div>
 
-                </div>
+                </a>
 
             @empty
 

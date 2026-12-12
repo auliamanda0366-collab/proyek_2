@@ -96,6 +96,14 @@
             font-family: 'DM Sans', sans-serif;
         }
         .submit-button:hover { background: #bd6176; }
+        .alert {
+            padding: 12px 15px;
+            border-radius: 16px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+        .alert-error { background: #fde8ec; color: #b4233c; }
+        .alert-success { background: #e4f5e8; color: #26733b; }
         .footer { text-align: center; margin-top: 28px; font-size: 15px; }
         a { color: #d4778a; font-weight: 700; text-decoration: none; }
         @media(max-width: 500px) {
@@ -113,6 +121,14 @@
     <div class="card">
         <div class="brand">TAC FLORISTRY REGISTRATION</div>
         <h1>Buat Akun Pelanggan</h1>
+
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-error">{{ session('error') }}</div>
+        @endif
 
         <form action="{{ route('pelanggan.register.store') }}" method="POST">
             @csrf

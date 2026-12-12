@@ -12,7 +12,9 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (!Auth::guard('admin')->check()) {
-            abort(403, 'Akses hanya untuk admin.');
+            return redirect()
+                ->guest(route('admin.login'))
+                ->with('error', 'Silakan login sebagai admin terlebih dahulu.');
         }
 
         return $next($request);

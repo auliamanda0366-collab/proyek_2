@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\GoogleAuthController;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -7,56 +10,26 @@
 | Memisahkan route untuk bagian User (Pelanggan) dan bagian Admin.
 */
 
-// Halaman utama
-Route::get('/', function () {
-    return view('welcome');
-});
+// Fallback aman untuk menampilkan file upload (foto produk, bukti transfer, foto profil)
+// dari storage/app/public meskipun symlink public/storage belum dibuat di Windows.
+Route::get('/storage/{path}', function (string $path) {
+    $baseDir = realpath(storage_path('app/public'));
+    $targetFile = realpath(storage_path('app/public/' . ltrim($path, '/')));
 
-// Registrasi pelanggan
-Route::get('/register', [AuthController::class, 'register'])
-    ->name('register');
+    if (!$baseDir || !$targetFile || !str_starts_with($targetFile, $baseDir) || !is_file($targetFile)) {
+        abort(404);
+    }
 
-Route::post('/register', [AuthController::class, 'storeRegister'])
-    ->name('register.store');
+    return response()->file($targetFile);
+})->where('path', '.*')->name('storage.public');
 
-// Login admin dan pelanggan
-Route::get('/login', [AuthController::class, 'login'])
-    ->name('login');
+// Google OAuth 2.0 untuk Pelanggan (User) dan Admin (Login & Register)
+Route::get('/auth/google/{portal}/{intent}', [GoogleAuthController::class, 'redirect'])
+    ->whereIn('portal', ['user', 'admin'])
+    ->whereIn('intent', ['login', 'register'])
+    ->name('auth.google.redirect');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
+    ->name('auth.google.callback');
 
-Route::post('/login', [AuthController::class, 'storeLogin'])
-    ->name('login.store');
-
-// Logout
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->name('logout');
-
-// ADMIN
-Route::middleware(['auth:admin', 'admin'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-
-        // Dashboard Admin
-        Route::get('/dashboard', [DashboardController::class, 'index'])
-            ->name('dashboard');
-
-        // Manajemen Pelanggan
-        Route::get('/users', [UserController::class, 'index'])
-            ->name('users.index');
-
-        Route::get('/users/{id}/edit', [UserController::class, 'edit'])
-            ->name('users.edit');
-
-        Route::put('/users/{id}', [UserController::class, 'update'])
-            ->name('users.update');
-
-        Route::delete('/users/{id}', [UserController::class, 'destroy'])
-            ->name('users.destroy');
-
-        // Manajemen Pesanan
-        Route::get('/pesanan', [PesananController::class, 'index'])
-            ->name('pesanan.index');
-
-        Route::get('/pesanan/{kode}/verifikasi', [PesananController::class, 'verifikasi'])
-            ->name('pesanan.verifikasi');
-    });
+require __DIR__.'/user.php';
+require __DIR__.'/admin.php';

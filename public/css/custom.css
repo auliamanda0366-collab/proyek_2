@@ -1307,36 +1307,51 @@ button {
     }
 }
 
-/* MOBILE: mengikuti .app dan .main-content pada produk.css */
+/* MOBILE: mengikuti lebar layar penuh tanpa margin aneh & beri ruang untuk sticky checkout + bottom-nav */
 @media (max-width: 767px) {
     .custom-app {
         width: 100%;
-        max-width: 480px;
+        max-width: 100%;
         min-height: 100vh;
-        padding-bottom: 85px;
+        padding-bottom: 170px;
     }
 
     .custom-main {
         width: 100%;
-        padding: 21px 5% 30px;
+        padding: 16px 4% 30px;
     }
 
     .custom-checkout {
-        width: calc(100% - 30px);
-        max-width: 450px;
-        bottom: 68px;
+        width: calc(100% - 24px);
+        max-width: 680px;
+        bottom: 74px;
     }
 }
 
-/* SMALL MOBILE: mengikuti padding 4% pada produk.css */
-@media (max-width: 380px) {
+/* SMALL MOBILE: pastikan preview & checkout tidak sempit */
+@media (max-width: 420px) {
     .custom-main {
         padding-left: 4%;
         padding-right: 4%;
     }
 
+    .preview-content {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .preview-flower {
+        width: 100%;
+        min-height: 92px;
+        border-radius: 22px;
+        padding: 12px;
+    }
+
     .custom-checkout {
-        width: calc(100% - 20px);
+        width: calc(100% - 18px);
+        flex-wrap: wrap;
+        justify-content: space-between;
     }
 }
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PasswordResetOtpController;
 use App\Http\Controllers\PelangganAuthController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ProdukController;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 // Halaman utama & katalog publik
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
+Route::get('/live-status', [PesananController::class, 'liveStatus'])->name('user.live-status');
 
 // Autentikasi Pelanggan (User)
 Route::get('/register', [PelangganAuthController::class, 'register'])
@@ -25,17 +27,35 @@ Route::get('/login', [PelangganAuthController::class, 'login'])
 Route::post('/login', [PelangganAuthController::class, 'storeLogin'])
     ->name('pelanggan.login.store');
 
+Route::get('/lupa-password', [PasswordResetOtpController::class, 'showUserRequest'])
+    ->name('pelanggan.password.request');
+Route::post('/lupa-password/kirim-kode', [PasswordResetOtpController::class, 'sendUserCode'])
+    ->name('pelanggan.password.send');
+Route::get('/lupa-password/verifikasi', [PasswordResetOtpController::class, 'showUserVerify'])
+    ->name('pelanggan.password.verify.form');
+Route::post('/lupa-password/reset', [PasswordResetOtpController::class, 'resetUserPassword'])
+    ->name('pelanggan.password.reset');
+
 Route::post('/logout', [PelangganAuthController::class, 'logout'])
     ->middleware('pelanggan.auth')
     ->name('pelanggan.logout');
 
 // Halaman User yang wajib login sebagai Pelanggan
 Route::middleware('pelanggan.auth')->group(function () {
-    Route::view('/custom', 'custom.index')->name('custom.index');
-    Route::view('/pesanan', 'pesanan.index')->name('pesanan.index');
+    Route::get('/custom', function () {
+        $customConfig = \App\Support\CustomBuketConfig::load();
+
+        return view('custom.index', compact('customConfig'));
+    })->name('custom.index');
+    Route::view('/keranjang', 'keranjang.index')->name('keranjang.index');
+
+    Route::get('/pesanan', [PesananController::class, 'index'])
+        ->name('pesanan.index');
 
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/checkout/{id}/konfirmasi', [CheckoutController::class, 'konfirmasi'])->name('checkout.konfirmasi');
+    Route::post('/checkout/{id}/konfirmasi', [CheckoutController::class, 'storeKonfirmasi'])->name('checkout.konfirmasi.store');
 
     Route::get('/riwayat-pesanan', [PesananController::class, 'index'])
         ->name('riwayat-pesanan.index');

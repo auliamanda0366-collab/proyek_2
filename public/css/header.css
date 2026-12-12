@@ -8,8 +8,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 0;
-    margin-bottom: 25px;
+    gap: 12px;
+    padding: 18px 5%;
+    margin-bottom: 20px;
     border-bottom: 1px solid #f0dfe3;
     box-sizing: border-box;
 }
@@ -20,6 +21,7 @@
     display: flex;
     align-items: center;
     gap: 13px;
+    min-width: 0;
     text-decoration: none;
 }
 
@@ -174,21 +176,29 @@
 
 @media (max-width: 600px) {
     .main-header {
-        padding: 15px 0;
-        margin-bottom: 20px;
+        padding: 14px 4%;
+        margin-bottom: 16px;
+        gap: 8px;
     }
 
     .header-logo {
-        width: 43px;
-        height: 43px;
+        width: 42px;
+        height: 42px;
     }
 
     .header-brand {
         gap: 9px;
     }
 
+    .header-brand-text {
+        min-width: 0;
+    }
+
     .header-brand-text h2 {
         font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .header-brand-text p {
@@ -196,17 +206,18 @@
     }
 
     .header-actions {
-        gap: 9px;
+        gap: 8px;
+        flex-shrink: 0;
     }
 
     .header-user {
         gap: 6px;
-        padding: 7px 9px;
+        padding: 6px 9px;
     }
 
     .header-user-icon {
-        width: 29px;
-        height: 29px;
+        width: 28px;
+        height: 28px;
         font-size: 12px;
     }
 
@@ -216,7 +227,7 @@
 
     .header-user-info strong {
         font-size: 10px;
-        max-width: 85px;
+        max-width: 78px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -228,8 +239,34 @@
         font-size: 15px;
     }
 
+    .header-login {
+        padding: 9px 13px;
+        font-size: 12px;
+        gap: 6px;
+    }
+
     .header-logout {
         font-size: 13px;
         padding: 4px;
+    }
+}
+
+@media (max-width: 400px) {
+    .header-brand-text p,
+    .header-user-info span {
+        display: none;
+    }
+
+    .header-brand-text h2 {
+        font-size: 14px;
+    }
+
+    .header-user-info strong {
+        max-width: 64px;
+    }
+
+    .header-login {
+        padding: 8px 11px;
+        font-size: 11px;
     }
 }

@@ -158,7 +158,7 @@ function renderCheckout() {
     const cart = getCart();
 
     if (cart.length === 0) {
-        window.location.href = '/pesanan';
+        window.location.href = '/keranjang';
         return;
     }
 

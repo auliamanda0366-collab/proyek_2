@@ -74,9 +74,26 @@ class PelangganAuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $pelanggan = Pelanggan::where('email', $credentials['email'])->first();
+        $pelanggan = Pelanggan::where('email', trim((string) $credentials['email']))->first();
+        $plainPassword = (string) $credentials['password'];
+        $isValid = false;
 
-        if (!$pelanggan || !Hash::check($credentials['password'], $pelanggan->password)) {
+        if ($pelanggan) {
+            $stored = (string) ($pelanggan->password ?? '');
+            $isBcrypt = str_starts_with($stored, '$2y$')
+                || str_starts_with($stored, '$2a$')
+                || str_starts_with($stored, '$2b$');
+
+            if ($isBcrypt) {
+                $isValid = Hash::check($plainPassword, $stored);
+            } elseif ($stored !== '' && hash_equals($stored, $plainPassword)) {
+                $isValid = true;
+                $pelanggan->password = Hash::make($plainPassword);
+                $pelanggan->save();
+            }
+        }
+
+        if (!$isValid) {
             return back()
                 ->withErrors([
                     'email' => 'Email atau password yang kamu masukkan salah.',

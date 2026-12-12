@@ -1,17 +1,27 @@
+@php
+    $store = $storeProfile ?? \App\Support\StoreProfileConfig::load();
+    $storeName = $store['store_name'] ?? 'TAC Floristry';
+    $storeDesc = $store['store_description'] ?? 'Beautiful flowers, beautiful moments';
+    $storeLogo = !empty($store['store_logo']) ? asset($store['store_logo']) : null;
+@endphp
 
 <header class="main-header">
 
     <!-- LOGO DAN BRAND -->
     <a href="{{ route('beranda') }}" class="header-brand">
 
-        <div class="header-logo">
-            <span class="header-logo-tac">TAC</span>
-            <span class="header-logo-floristry">Floristry</span>
+        <div class="header-logo" style="overflow:hidden;">
+            @if($storeLogo)
+                <img src="{{ $storeLogo }}" alt="{{ $storeName }}" style="width:100%;height:100%;object-fit:cover;">
+            @else
+                <span class="header-logo-tac">TAC</span>
+                <span class="header-logo-floristry">Floristry</span>
+            @endif
         </div>
 
         <div class="header-brand-text">
-            <h2>TAC Floristry</h2>
-            <p>Beautiful flowers, beautiful moments</p>
+            <h2>{{ $storeName }}</h2>
+            <p>{{ $storeDesc }}</p>
         </div>
 
     </a>
@@ -22,7 +32,7 @@
         <!-- IKON KERANJANG: HANYA UNTUK PELANGGAN LOGIN -->
         @if(($showCart ?? false) && session()->has('id_pelanggan'))
 
-            <a href="{{ route('pesanan.index') }}" class="header-cart">
+            <a href="{{ route('keranjang.index') }}" class="header-cart" title="Keranjang Belanja">
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span class="cart-count" id="headerCartCount">0</span>
             </a>

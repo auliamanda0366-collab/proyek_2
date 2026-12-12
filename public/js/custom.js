@@ -1,35 +1,43 @@
 document.addEventListener('DOMContentLoaded', function () {
 
     // =====================================
-    // DATA CUSTOM BUKET
+    // DATA CUSTOM BUKET (DARI OPSI TERPILIH DI DOM)
     // =====================================
 
+    const initCategoryEl = document.querySelector('.category-option.selected') || document.querySelector('.category-option');
+    const initSizeEl = document.querySelector('input[name="size"]:checked') || document.querySelector('input[name="size"]');
+    const initColorEl = document.querySelector('.color-option.selected') || document.querySelector('.color-option');
+    const initWrappingEl = document.querySelector('.wrapping-option.selected') || document.querySelector('.wrapping-option');
+    const initRibbonEl = document.querySelector('.ribbon-option.selected') || document.querySelector('.ribbon-option');
+    const initBudgetEl = document.querySelector('.budget-option.selected') || document.querySelector('.budget-option');
+    const initThemeEl = document.querySelector('.theme-option.selected') || document.querySelector('.theme-option');
+
     const customData = {
-        category: 'Bunga Segar',
+        category: initCategoryEl?.dataset.category || 'Bunga Segar',
         customCategory: '',
-        categoryDescription: 'Harum & alami',
-        categoryPrice: 0,
+        categoryDescription: initCategoryEl?.dataset.description || '',
+        categoryPrice: Number(initCategoryEl?.dataset.price || 0),
 
-        size: 'Medium',
+        size: initSizeEl?.value || 'Medium',
+        isCustomSize: initSizeEl?.dataset.isCustom === '1',
         customSize: '',
-        sizePrice: 175000,
 
-        color: 'Dusty Rose',
+        color: initColorEl?.dataset.color || 'Dusty Rose',
         customColor: '',
         customColorHex: '#d4778a',
 
-        wrapping: 'Korean Matte Cellophane',
+        wrapping: initWrappingEl?.dataset.wrapping || 'Korean Matte Cellophane',
         customWrapping: '',
-        wrappingPrice: 0,
+        wrappingPrice: Number(initWrappingEl?.dataset.price || 0),
 
-        ribbon: 'Matching Tone',
+        ribbon: initRibbonEl?.dataset.ribbon || 'Matching Tone',
         customRibbon: '',
-        ribbonPrice: 0,
+        ribbonPrice: Number(initRibbonEl?.dataset.price || 0),
 
-        budget: '150000-250000',
+        budget: initBudgetEl?.dataset.budget || '150000-250000',
         customBudget: 0,
 
-        theme: 'Wisuda / Graduation',
+        theme: initThemeEl?.dataset.theme || 'Wisuda / Graduation',
         customTheme: '',
         greeting: '',
         note: ''
@@ -51,7 +59,9 @@ document.addEventListener('DOMContentLoaded', function () {
     function getResolvedValues() {
         return {
             category: resolveField(customData.category, customData.customCategory, 'Custom Kreasi'),
-            size: resolveField(customData.size, customData.customSize, 'Custom Ukuran'),
+            size: customData.isCustomSize
+                ? ((customData.customSize || '').trim() || customData.size || 'Custom Ukuran')
+                : customData.size,
             color: customData.color === 'custom'
                 ? ((customData.customColor || '').trim() || `Custom (${customData.customColorHex})`)
                 : customData.color,
@@ -74,16 +84,16 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // =====================================
-    // HITUNG TOTAL HARGA
+    // HITUNG TOTAL HARGA (MENGIKUTI TARGET BUDGET)
     // =====================================
 
     function calculateTotal() {
-        return (
-            customData.sizePrice +
-            customData.categoryPrice +
-            customData.wrappingPrice +
-            customData.ribbonPrice
-        );
+        if (customData.budget === 'custom') {
+            return Math.max(0, Number(customData.customBudget) || 0);
+        }
+
+        const parts = String(customData.budget).split('-');
+        return Number(parts[1] || parts[0]) || 0;
     }
 
     // =====================================
@@ -181,14 +191,16 @@ document.addEventListener('DOMContentLoaded', function () {
             this.closest('.size-option').classList.add('selected');
 
             customData.size = this.value;
-            customData.sizePrice = Number(this.dataset.price);
+            customData.isCustomSize = this.dataset.isCustom === '1';
 
             const box = document.getElementById('customSizeInput');
-            if (customData.size === 'custom') {
-                box.classList.add('show');
-                document.getElementById('customSizeValue').focus();
-            } else {
-                box.classList.remove('show');
+            if (box) {
+                if (customData.isCustomSize) {
+                    box.classList.add('show');
+                    document.getElementById('customSizeValue')?.focus();
+                } else {
+                    box.classList.remove('show');
+                }
             }
 
             updatePreview();
@@ -196,11 +208,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    document.getElementById('customSizeValue')
-        .addEventListener('input', function () {
+    const customSizeValueInput = document.getElementById('customSizeValue');
+    if (customSizeValueInput) {
+        customSizeValueInput.addEventListener('input', function () {
             customData.customSize = this.value;
             updatePreview();
         });
+    }
 
     // =====================================
     // PILIH WARNA
@@ -333,12 +347,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (customData.budget === 'custom') {
                 inputContainer.classList.add('show');
+                document.getElementById('budgetValue').focus();
             } else {
                 inputContainer.classList.remove('show');
                 customData.customBudget = 0;
             }
 
-            updateBudgetDisplay();
+            updatePreview();
             updateProgress();
         });
     });
@@ -346,7 +361,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('budgetValue')
         .addEventListener('input', function () {
             customData.customBudget = Math.max(0, Number(this.value));
-            updateBudgetDisplay();
+            updatePreview();
         });
 
     // =====================================
@@ -452,10 +467,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 message: 'Tuliskan kategori / isi buket custom terlebih dahulu.',
             },
             {
-                active: customData.size === 'custom',
+                active: customData.isCustomSize,
                 value: customData.customSize,
                 inputId: 'customSizeValue',
-                message: 'Tuliskan detail ukuran / jumlah tangkai terlebih dahulu.',
+                message: 'Tuliskan ukuran buket custom terlebih dahulu.',
             },
             {
                 active: customData.color === 'custom',
@@ -543,18 +558,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const total = calculateTotal();
 
-            if (customData.budget === 'custom' && customData.customBudget <= 0) {
-                showToast('Masukkan batas budget terlebih dahulu.');
-                document.getElementById('budgetValue').focus();
-                return;
-            }
-
-            const maximumBudget = customData.budget === 'custom'
-                ? customData.customBudget
-                : Number(customData.budget.split('-')[1]);
-
-            if (total > maximumBudget) {
-                showToast('Estimasi harga melebihi batas budget kamu.');
+            if (total <= 0) {
+                showToast('Masukkan target budget terlebih dahulu.');
+                document.getElementById('budgetValue')?.focus();
                 return;
             }
 

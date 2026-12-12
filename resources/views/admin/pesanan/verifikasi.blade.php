@@ -1,495 +1,216 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Pembayaran - TAC Floristry</title>
+@extends('admin.layouts.app')
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+@section('title', 'Verifikasi Pembayaran')
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+@section('content')
+    <div class="mx-auto max-w-3xl space-y-6">
+        <!-- HEADER HALAMAN -->
+        <div>
+            <a href="{{ route('admin.pesanan.index') }}"
+               class="inline-flex items-center gap-1.5 text-xs font-semibold text-mauve hover:underline">
+                ← Kembali ke Daftar Pesanan
+            </a>
 
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: #fff9f9;
-            color: #30272a;
-        }
-
-        .container {
-            max-width: 650px;
-            margin: auto;
-            padding: 20px 25px 40px;
-        }
-
-        /* HEADER */
-        .header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 28px;
-        }
-
-        .back {
-            text-decoration: none;
-            color: #30272a;
-            font-size: 27px;
-        }
-
-        .logo {
-            width: 55px;
-            height: 55px;
-            border-radius: 50%;
-            background: #fce9ed;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Playfair Display', serif;
-            font-weight: 700;
-            color: #87445b;
-            font-size: 16px;
-        }
-
-        .notification {
-            position: relative;
-            font-size: 22px;
-        }
-
-        .notification span {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: #98485e;
-            color: white;
-            font-size: 11px;
-            border-radius: 50%;
-            padding: 3px 6px;
-        }
-
-        /* TITLE */
-        .page-title {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 22px;
-        }
-
-        .page-title h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: 25px;
-        }
-
-        .status {
-            background: #d9ead7;
-            color: #52704f;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        /* CARD */
-        .card {
-            background: #fff;
-            border-radius: 27px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 18px rgba(100, 60, 70, 0.035);
-        }
-
-        .card h2 {
-            font-size: 19px;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        .info-group {
-            margin-bottom: 17px;
-        }
-
-        .info-group label {
-            display: block;
-            font-size: 13px;
-            color: #70666a;
-            margin-bottom: 9px;
-        }
-
-        .info-value {
-            background: #fff0f2;
-            border-radius: 30px;
-            padding: 14px 18px;
-            font-size: 16px;
-        }
-
-        .highlight {
-            color: #98485e;
-            font-weight: 700;
-        }
-
-        /* BUKTI TRANSFER */
-        .proof-box {
-            background: #fff0f2;
-            border-radius: 25px;
-            padding: 17px;
-        }
-
-        .proof-heading {
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        .proof-description {
-            font-size: 14px;
-            color: #70666a;
-            line-height: 1.6;
-        }
-
-        .uploaded {
-            background: #d9ead7;
-            color: #52704f;
-            padding: 4px 9px;
-            border-radius: 15px;
-            font-size: 12px;
-        }
-
-        .proof-image {
-            width: 100%;
-            height: 220px;
-            margin: 15px 0;
-            border-radius: 18px;
-            background: #f9e8eb;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #987e84;
-            overflow: hidden;
-        }
-
-        .proof-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .transfer-detail {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: 12px;
-            font-size: 14px;
-        }
-
-        .transfer-detail span:first-child {
-            color: #70666a;
-        }
-
-        .reminder {
-            background: #fff0f2;
-            padding: 17px;
-            border-radius: 20px;
-            margin-top: 15px;
-            line-height: 1.6;
-        }
-
-        .reminder p {
-            font-size: 14px;
-            color: #70666a;
-            margin-top: 7px;
-        }
-
-        /* RINGKASAN PESANAN */
-        .product {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 12px 0;
-            border-bottom: 1px solid #eadfe1;
-        }
-
-        .product img {
-            width: 85px;
-            height: 85px;
-            border-radius: 17px;
-            object-fit: cover;
-            background: #f9e8eb;
-        }
-
-        .product-info {
-            flex: 1;
-        }
-
-        .product-info h3 {
-            font-size: 15px;
-            margin-bottom: 5px;
-        }
-
-        .product-info p {
-            color: #70666a;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .product-price {
-            color: #98485e;
-            font-weight: 700;
-            white-space: nowrap;
-            font-size: 15px;
-        }
-
-        .subtotal,
-        .total {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 18px;
-        }
-
-        .total {
-            font-size: 20px;
-            font-weight: 700;
-        }
-
-        .total strong {
-            color: #98485e;
-            font-family: 'Playfair Display', serif;
-        }
-
-        /* VERIFIKASI */
-        .question {
-            background: #fff0f2;
-            padding: 17px;
-            border-radius: 22px;
-            line-height: 1.6;
-            margin-bottom: 18px;
-        }
-
-        .question p {
-            font-size: 14px;
-            color: #70666a;
-            margin-top: 8px;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 12px;
-        }
-
-        .btn {
-            flex: 1;
-            border: none;
-            padding: 15px;
-            border-radius: 35px;
-            font-family: inherit;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-accept {
-            background: #98485e;
-            color: white;
-        }
-
-        .btn-reject {
-            background: white;
-            color: #98485e;
-            border: 1px solid #e4dadd;
-        }
-
-        .guarantee {
-            text-align: center;
-            color: #70666a;
-            font-size: 12px;
-            margin-top: 20px;
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 16px 15px 30px;
-            }
-
-            .card {
-                padding: 20px 17px;
-            }
-
-            .page-title h1 {
-                font-size: 22px;
-            }
-
-            .product img {
-                width: 70px;
-                height: 70px;
-            }
-
-            .product-price {
-                font-size: 13px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-<div class="container">
-
-    <!-- HEADER -->
-    <header class="header">
-        <a href="{{ route('admin.pesanan.index') }}" class="back">←</a>
-
-        <div class="logo">TAC</div>
-
-        <div class="notification">
-            ♧
-            <span>4</span>
+            <div class="mt-2 flex flex-wrap items-center gap-3">
+                <h1 class="font-serif text-3xl font-bold text-ink">Verifikasi Pembayaran</h1>
+                <span class="rounded-full px-3.5 py-1 text-xs font-semibold {{ ($pesanan['status_pembayaran'] ?? '') === 'Terverifikasi' ? 'bg-sage text-sageDark' : 'bg-pink-100 text-mauvedark' }}">
+                    {{ $pesanan['status_pembayaran'] ?? 'Menunggu verifikasi' }}
+                </span>
+            </div>
+            <p class="mt-1 text-sm text-muted">Periksa detail transfer dan cocokkan dengan ringkasan pesanan pelanggan.</p>
         </div>
-    </header>
 
-    <!-- JUDUL -->
-    <div class="page-title">
-        <h1>Verifikasi Pembayaran</h1>
-        <span class="status">Menunggu verifikasi</span>
+        <!-- INFORMASI PEMBAYARAN -->
+        <section class="rounded-[28px] border border-pink-100 bg-white p-6 shadow-sm md:p-7">
+            <h2 class="mb-5 font-serif text-xl font-bold text-ink">Informasi Pembayaran</h2>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-blush px-4 py-3.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Nomor Pesanan</p>
+                    <p class="mt-1 text-sm font-bold text-ink">#{{ $pesanan['kode'] ?? 'ORD-240524-001' }}</p>
+                </div>
+
+                <div class="rounded-2xl bg-blush px-4 py-3.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Metode Pembayaran</p>
+                    <p class="mt-1 text-sm font-semibold text-ink">{{ $pesanan['metode_pembayaran'] ?? 'Transfer Bank (No. Rek)' }}</p>
+                </div>
+
+                <div class="rounded-2xl bg-blush px-4 py-3.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Total Pembayaran</p>
+                    <p class="mt-1 font-serif text-lg font-bold text-mauve">
+                        Rp {{ number_format($pesanan['harga'] ?? 400000, 0, ',', '.') }}
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-blush px-4 py-3.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Status Pembayaran</p>
+                    <p class="mt-1 text-sm font-bold text-mauve">{{ $pesanan['status_pembayaran'] ?? 'Menunggu verifikasi' }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BUKTI PEMBAYARAN -->
+        <section class="rounded-[28px] border border-pink-100 bg-white p-6 shadow-sm md:p-7">
+            <h2 class="mb-5 font-serif text-xl font-bold text-ink">Bukti Pembayaran</h2>
+
+            <div class="rounded-2xl bg-blush p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-sm font-bold text-ink">
+                        Bukti transfer dari {{ $pesanan['metode_pembayaran'] ?? 'Bank BCA' }}
+                    </p>
+                    <span class="rounded-full bg-sage px-3 py-1 text-[11px] font-semibold text-sageDark">
+                        Sudah diunggah
+                    </span>
+                </div>
+
+                <p class="mt-1 text-xs text-muted">
+                    Diunggah pada {{ $pesanan['tanggal'] ?? '24 Mei 2025' }} • {{ $pesanan['waktu_transfer'] ?? '09:42 WIB' }}
+                </p>
+
+                <div class="my-4 flex h-56 w-full items-center justify-center overflow-hidden rounded-2xl border border-pink-100 bg-pinksoft/70 text-sm text-muted">
+                    @if(!empty($pesanan['bukti_pembayaran']))
+                        @if(str_ends_with(strtolower($pesanan['bukti_pembayaran']), '.pdf'))
+                            <a href="{{ asset($pesanan['bukti_pembayaran']) }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="rounded-full bg-mauve px-5 py-2.5 text-xs font-semibold text-white hover:bg-mauvedark">
+                                Lihat File Bukti Transfer (PDF)
+                            </a>
+                        @else
+                            <img src="{{ asset($pesanan['bukti_pembayaran']) }}" alt="Bukti Transfer" class="h-full w-full object-contain">
+                        @endif
+                    @else
+                        <span>Belum ada gambar bukti transfer</span>
+                    @endif
+                </div>
+
+                <div class="space-y-2.5 border-t border-pink-100 pt-4 text-sm">
+                    <div class="flex flex-wrap justify-between gap-1 sm:gap-3">
+                        <span class="text-muted">Bank / Channel asal</span>
+                        <strong class="break-words text-right text-ink">{{ $pesanan['rekening'] ?? '-' }}</strong>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-1 sm:gap-3">
+                        <span class="text-muted">Nama pengirim</span>
+                        <strong class="break-words text-right text-ink">{{ $pesanan['nama_pengirim'] ?? $pesanan['pelanggan'] ?? '-' }}</strong>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-1 sm:gap-3">
+                        <span class="text-muted">Tanggal transfer</span>
+                        <strong class="text-right text-ink">{{ $pesanan['waktu_transfer'] ?? '-' }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-pink-100 bg-pinksoft/50 p-4 text-xs leading-5 text-muted">
+                <strong class="text-mauve">Periksa sebelum verifikasi</strong>
+                <p class="mt-1">
+                    Pastikan nominal, nama pengirim, dan waktu transfer sesuai dengan pesanan sebelum melakukan verifikasi.
+                </p>
+            </div>
+        </section>
+
+        <!-- RINGKASAN PESANAN -->
+        <section class="rounded-[28px] border border-pink-100 bg-white p-6 shadow-sm md:p-7">
+            <h2 class="mb-5 font-serif text-xl font-bold text-ink">Ringkasan Pesanan</h2>
+
+            <div class="flex flex-wrap items-start gap-3 border-b border-pink-100 pb-4 sm:flex-nowrap sm:items-center sm:gap-4">
+                @if(!empty($pesanan['gambar']))
+                    <img src="{{ asset($pesanan['gambar']) }}"
+                         alt="{{ $pesanan['produk'] ?? 'Produk' }}"
+                         onerror="this.style.display='none'"
+                         class="h-16 w-16 shrink-0 rounded-2xl bg-pinksoft object-cover sm:h-20 sm:w-20">
+                @endif
+
+                <div class="min-w-0 flex-1">
+                    <h3 class="font-serif text-base font-bold text-ink">
+                        {{ $pesanan['produk'] ?? 'Sweet Pink Rose Harmony' }}
+                    </h3>
+                    <p class="mt-1 text-xs leading-5 text-muted">
+                        {{ $pesanan['deskripsi'] ?? 'Medium • Soft Pink Wrapping' }}
+                    </p>
+                    @if(!empty($pesanan['rincian_item']))
+                        <div class="mt-1.5 flex flex-wrap gap-1">
+                            @foreach($pesanan['rincian_item'] as $rincian)
+                                <span class="inline-block rounded-full bg-pinksoft px-2.5 py-0.5 text-[11px] font-semibold text-mauve">
+                                    {{ $rincian }}
+                                </span>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if(!empty($pesanan['kartu']))
+                        <p class="mt-2 whitespace-pre-line text-xs italic text-mauve">
+                            ✉ {{ $pesanan['jenis_kartu'] ?? 'Kartu Ucapan' }}: “{{ $pesanan['kartu'] }}”
+                        </p>
+                    @endif
+                </div>
+
+                <p class="shrink-0 text-sm font-bold text-mauve">
+                    Rp {{ number_format($pesanan['harga'] ?? 400000, 0, ',', '.') }}
+                </p>
+            </div>
+
+            <div class="mt-4 space-y-2.5 text-sm">
+                <div class="flex justify-between text-muted">
+                    <span>Subtotal Produk (1)</span>
+                    <span>Rp {{ number_format($pesanan['harga'] ?? 400000, 0, ',', '.') }}</span>
+                </div>
+                <div class="flex items-baseline justify-between border-t border-pink-50 pt-3">
+                    <span class="font-bold text-ink">Total Pembayaran</span>
+                    <strong class="font-serif text-xl font-bold text-mauve">
+                        Rp {{ number_format($pesanan['harga'] ?? 400000, 0, ',', '.') }}
+                    </strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- AKSI VERIFIKASI -->
+        <section class="rounded-[28px] border border-pink-100 bg-white p-6 shadow-sm md:p-7">
+            <h2 class="mb-4 font-serif text-xl font-bold text-ink">Konfirmasi Verifikasi</h2>
+
+            <div class="mb-5 rounded-2xl bg-blush p-4 text-xs leading-5 text-muted sm:text-sm">
+                <strong class="text-ink">Apakah bukti pembayaran sudah sesuai?</strong>
+                <p class="mt-1">
+                    Pilih terima jika nominal, nama pengirim, dan waktu transfer cocok dengan pesanan. Pilih tolak jika ada ketidaksesuaian.
+                </p>
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row">
+                @if(($pesanan['status_pembayaran'] ?? '') !== 'Terverifikasi')
+                    <form action="{{ route('admin.pesanan.terima', $pesanan['kode']) }}" method="POST" class="flex-1">
+                        @csrf
+                        <button type="submit"
+                                class="w-full rounded-full bg-mauve py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-mauvedark">
+                            Terima Pembayaran
+                        </button>
+                    </form>
+
+                    <form action="{{ route('admin.pesanan.tolak', $pesanan['kode']) }}"
+                          method="POST"
+                          onsubmit="return confirm('Yakin ingin menolak pembayaran ini?')"
+                          class="flex-1">
+                        @csrf
+                        <button type="submit"
+                                class="w-full rounded-full border border-pink-200 bg-white py-3.5 text-sm font-semibold text-mauve transition hover:bg-pinksoft">
+                            Tolak Pembayaran
+                        </button>
+                    </form>
+                @elseif(($pesanan['status'] ?? '') !== 'Selesai')
+                    <form action="{{ route('admin.pesanan.selesai', $pesanan['kode']) }}" method="POST" class="flex-1">
+                        @csrf
+                        <button type="submit"
+                                class="w-full rounded-full bg-[#4E614B] py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3f503c]">
+                            Tandai Pesanan Selesai
+                        </button>
+                    </form>
+                @else
+                    <div class="w-full rounded-2xl bg-sage/60 py-3 text-center text-sm font-semibold text-sageDark">
+                        ✓ Pesanan ini telah diverifikasi dan selesai.
+                    </div>
+                @endif
+            </div>
+
+            <p class="mt-4 text-center text-xs text-muted">
+                Garansi Hasil Segar &amp; Pengerjaan Tepat Waktu atau Dana Kembali
+            </p>
+        </section>
     </div>
-
-    <!-- INFORMASI PEMBAYARAN -->
-    <section class="card">
-        <h2>Informasi Pembayaran</h2>
-
-        <div class="info-group">
-            <label>NOMOR PESANAN</label>
-            <div class="info-value">#ORD-240524-001</div>
-        </div>
-
-        <div class="info-group">
-            <label>METODE PEMBAYARAN</label>
-            <div class="info-value">Transfer Bank (No. Rek)</div>
-        </div>
-
-        <div class="info-group">
-            <label>TOTAL PEMBAYARAN</label>
-            <div class="info-value highlight">Rp 400.000</div>
-        </div>
-
-        <div class="info-group">
-            <label>STATUS PEMBAYARAN</label>
-            <div class="info-value highlight">Menunggu verifikasi</div>
-        </div>
-    </section>
-
-    <!-- BUKTI PEMBAYARAN -->
-    <section class="card">
-        <h2>Bukti Pembayaran</h2>
-
-        <div class="proof-box">
-            <div class="proof-heading">Bukti transfer dari Bank BCA</div>
-
-            <div class="proof-description">
-                Diunggah pada 24 Mei 2028 • 09:42
-                <span class="uploaded">Sudah diunggah</span>
-                WIB
-            </div>
-
-            <div class="proof-image">
-                <!-- Ganti dengan gambar bukti transfer -->
-                <span>Gambar Bukti Transfer</span>
-            </div>
-
-            <div class="transfer-detail">
-                <span>Nomor rekening</span>
-                <strong>1234-5678-9012</strong>
-            </div>
-
-            <div class="transfer-detail">
-                <span>Nama pengirim</span>
-                <strong>Lintang</strong>
-            </div>
-
-            <div class="transfer-detail">
-                <span>Waktu transfer</span>
-                <strong>09:42 WIB</strong>
-            </div>
-        </div>
-
-        <div class="reminder">
-            <strong>Periksa sebelum verifikasi</strong>
-            <p>
-                Pastikan nominal, nama pengirim, dan waktu transfer
-                sesuai dengan pesanan sebelum melakukan verifikasi.
-            </p>
-        </div>
-    </section>
-
-    <!-- RINGKASAN PESANAN -->
-    <section class="card">
-        <h2>Ringkasan Pesanan</h2>
-
-        <div class="product">
-            <img src="{{ asset('images/sweet-pink-rose.jpg') }}" alt="Sweet Pink Rose">
-
-            <div class="product-info">
-                <h3>Sweet Pink Rose Harmony</h3>
-                <p>Medium • Soft Pink Wrapping</p>
-                <p>Free Kartu Ucapan Kaligrafi</p>
-            </div>
-
-            <div class="product-price">Rp 185.000</div>
-        </div>
-
-        <div class="product">
-            <img src="{{ asset('images/snack-doll.jpg') }}" alt="Custom Snack">
-
-            <div class="product-info">
-                <h3>Custom Snack & Doll Bouquet</h3>
-                <p>Large • Wisuda Bear + KitKat</p>
-                <p>Premium Finishing Satin</p>
-            </div>
-
-            <div class="product-price">Rp 215.000</div>
-        </div>
-
-        <div class="subtotal">
-            <span>Subtotal Produk (2)</span>
-            <span>Rp 400.000</span>
-        </div>
-
-        <div class="total">
-            <span>Total Pembayaran</span>
-            <strong>Rp 400.000</strong>
-        </div>
-    </section>
-
-    <!-- VERIFIKASI -->
-    <section class="card">
-        <h2>Verifikasi Pembayaran</h2>
-
-        <div class="question">
-            <strong>Apakah bukti pembayaran sudah sesuai?</strong>
-            <p>
-                Pilih menerima jika nominal, nama pengirim, dan waktu
-                transfer cocok dengan pesanan. Pilih tolak jika ada
-                ketidaksesuaian.
-            </p>
-        </div>
-
-        <div class="button-group">
-            <button type="button" class="btn btn-accept"
-                onclick="alert('Fitur penerimaan pembayaran akan dihubungkan ke database.')">
-                Terima
-            </button>
-
-            <button type="button" class="btn btn-reject"
-                onclick="alert('Fitur penolakan pembayaran akan dihubungkan ke database.')">
-                Tolak
-            </button>
-        </div>
-
-        <div class="guarantee">
-            Garansi Hasil Segar & Pengerjaan Tepat Waktu atau Dana Kembali
-        </div>
-    </section>
-
-</div>
-</body>
-</html>
+@endsection
