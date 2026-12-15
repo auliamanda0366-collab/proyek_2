@@ -491,7 +491,7 @@
                 </span>
             </div>
             <p class="mb-4 text-xs text-muted">
-                Tambahkan produk katalog yang sudah ada langsung ke Galeri Inspirasi tanpa perlu unggah foto atau isi detail ulang.
+                Tambahkan produk katalog yang sudah ada langsung ke Galeri Inspirasi, atau ganti gambar inspirasi yang sudah tampil lewat tombol Edit Gambar.
             </p>
 
             <!-- DAFTAR INSPIRASI SAAT INI -->
@@ -511,17 +511,35 @@
                             <p class="text-xs font-semibold text-mauve">
                                 Rp {{ number_format($insp['price'] ?? 0, 0, ',', '.') }}
                             </p>
-                            <form action="{{ route('admin.custom.inspirasi.destroy', $insp['id']) }}"
-                                  method="POST"
-                                  onsubmit="return confirm('Hapus produk ini dari galeri inspirasi?')"
-                                  class="mt-2">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                        class="w-full rounded-full bg-red-50 py-1.5 text-[11px] font-semibold text-red-500 transition hover:bg-red-100">
-                                    Hapus
-                                </button>
-                            </form>
+                            <div class="mt-2.5 flex flex-col gap-1.5">
+                                <form action="{{ route('admin.custom.inspirasi.update-image', $insp['id']) }}"
+                                      method="POST"
+                                      enctype="multipart/form-data">
+                                    @csrf
+                                    <label class="flex w-full cursor-pointer items-center justify-center gap-1 rounded-full bg-pinksoft py-1.5 text-[11px] font-semibold text-mauve transition hover:bg-pink-100">
+                                        <input type="file"
+                                               name="image"
+                                               accept="image/*"
+                                               class="hidden"
+                                               onchange="if(this.files && this.files.length){ this.form.submit(); }">
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z"/>
+                                        </svg>
+                                        <span>Edit Gambar</span>
+                                    </label>
+                                </form>
+
+                                <form action="{{ route('admin.custom.inspirasi.destroy', $insp['id']) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Hapus produk ini dari galeri inspirasi?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="w-full rounded-full bg-red-50 py-1.5 text-[11px] font-semibold text-red-500 transition hover:bg-red-100">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     @endforeach
                 </div>

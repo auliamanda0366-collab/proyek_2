@@ -55,6 +55,8 @@ Route::middleware('admin')
             ->name('custom.update');
         Route::post('/custom/inspirasi', [AdminCustomController::class, 'storeInspiration'])
             ->name('custom.inspirasi.store');
+        Route::post('/custom/inspirasi/{id}/gambar', [AdminCustomController::class, 'updateInspirationImage'])
+            ->name('custom.inspirasi.update-image');
         Route::delete('/custom/inspirasi/{id}', [AdminCustomController::class, 'destroyInspiration'])
             ->name('custom.inspirasi.destroy');
 

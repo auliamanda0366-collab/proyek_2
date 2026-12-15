@@ -192,6 +192,43 @@ class CustomController extends Controller
             ->with('success', 'Produk "' . $produk->nama_produk . '" berhasil ditambahkan ke Galeri Inspirasi!');
     }
 
+    public function updateInspirationImage(Request $request, string $id)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
+        ], [
+            'image.required' => 'Pilih file gambar terlebih dahulu.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar maksimal 10 MB.',
+        ]);
+
+        $config = CustomBuketConfig::load();
+        $inspirations = $config['inspirations'] ?? [];
+        $found = false;
+
+        foreach ($inspirations as &$item) {
+            if ((string) ($item['id'] ?? '') === $id) {
+                $path = 'storage/' . $request->file('image')->store('custom_inspirasi', 'public');
+                $item['image'] = $path;
+                $found = true;
+                break;
+            }
+        }
+        unset($item);
+
+        if (!$found) {
+            return redirect()->route('admin.custom.index')
+                ->with('error', 'Item galeri inspirasi tidak ditemukan.');
+        }
+
+        $config['inspirations'] = $inspirations;
+        CustomBuketConfig::save($config);
+
+        return redirect()->route('admin.custom.index')
+            ->with('success', 'Gambar inspirasi berhasil diperbarui!');
+    }
+
     public function destroyInspiration(string $id)
     {
         $config = CustomBuketConfig::load();
