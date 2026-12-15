@@ -442,6 +442,9 @@
                             <img src="{{ $inspImg }}" alt="{{ $insp['title'] ?? 'Inspirasi Buket' }}">
                             <h3>{{ $insp['title'] ?? 'Kreasi Buket' }}</h3>
                             <p>Rp {{ number_format($insp['price'] ?? 0, 0, ',', '.') }}</p>
+                            @if(!empty($insp['description']))
+                                <small class="inspiration-desc">{{ $insp['description'] }}</small>
+                            @endif
                         </article>
                     @endforeach
                 </div>

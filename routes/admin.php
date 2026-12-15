@@ -55,6 +55,10 @@ Route::middleware('admin')
             ->name('custom.update');
         Route::post('/custom/inspirasi', [AdminCustomController::class, 'storeInspiration'])
             ->name('custom.inspirasi.store');
+        Route::post('/custom/inspirasi/baru', [AdminCustomController::class, 'storeCustomInspiration'])
+            ->name('custom.inspirasi.store-custom');
+        Route::post('/custom/inspirasi/{id}/update', [AdminCustomController::class, 'updateInspiration'])
+            ->name('custom.inspirasi.update');
         Route::post('/custom/inspirasi/{id}/gambar', [AdminCustomController::class, 'updateInspirationImage'])
             ->name('custom.inspirasi.update-image');
         Route::delete('/custom/inspirasi/{id}', [AdminCustomController::class, 'destroyInspiration'])

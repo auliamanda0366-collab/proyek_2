@@ -751,6 +751,14 @@ button {
     font-size: 11px;
 }
 
+.inspiration-desc {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #8f7c82;
+}
+
 /* ==========================================
    STICKY CHECKOUT
 ========================================== */
@@ -1180,6 +1188,11 @@ button {
 
     .inspiration-card p {
         font-size: 8px;
+    }
+
+    .inspiration-desc {
+        font-size: 8px;
+        line-height: 1.35;
     }
 
     .custom-checkout {

@@ -462,7 +462,7 @@
             </button>
         </form>
 
-        <!-- CARD 7: GALERI INSPIRASI KREASI CUSTOM (PILIH LANGSUNG DARI PRODUK KATALOG) -->
+        <!-- CARD 7: GALERI INSPIRASI KREASI CUSTOM (TAMBAH PRODUK BARU ATAU DARI KATALOG) -->
         @php
             $existingInspProductIds = collect($config['inspirations'] ?? [])
                 ->pluck('product_id')
@@ -476,7 +476,22 @@
             $catalogProducts = $produkList ?? collect();
         @endphp
         <section class="rounded-[28px] border border-pink-100/80 bg-white p-5 shadow-sm sm:p-6"
-                 x-data="{ inspSearch: '' }">
+                 x-data="{
+                    inspSearch: '',
+                    addTab: 'custom',
+                    newPreview: '',
+                    editModalOpen: false,
+                    editItem: { id: '', title: '', price: 0, description: '', image: '', updateUrl: '' },
+                    editPreview: '',
+                    openEditModal(item) {
+                        this.editItem = Object.assign({}, item);
+                        this.editPreview = item.image || '';
+                        this.editModalOpen = true;
+                        if (this.$refs.editImageInput) {
+                            this.$refs.editImageInput.value = '';
+                        }
+                    }
+                 }">
             <div class="mb-2 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                     <svg class="h-5 w-5 text-mauve" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
@@ -491,7 +506,7 @@
                 </span>
             </div>
             <p class="mb-4 text-xs text-muted">
-                Tambahkan produk katalog yang sudah ada langsung ke Galeri Inspirasi, atau ganti gambar inspirasi yang sudah tampil lewat tombol Edit Gambar.
+                Kelola contoh kreasi custom: edit gambar, judul, harga, &amp; deskripsi, hapus item, pilih dari katalog, atau tambahkan jenis produk baru di luar katalog.
             </p>
 
             <!-- DAFTAR INSPIRASI SAAT INI -->
@@ -502,36 +517,44 @@
                             $imgSrc = str_starts_with($insp['image'] ?? '', 'http')
                                 ? $insp['image']
                                 : asset($insp['image'] ?? 'images/bunga-1.jpg');
+                            $editPayload = [
+                                'id' => (string) ($insp['id'] ?? ''),
+                                'title' => (string) ($insp['title'] ?? ''),
+                                'price' => (int) ($insp['price'] ?? 0),
+                                'description' => (string) ($insp['description'] ?? ''),
+                                'image' => $imgSrc,
+                                'updateUrl' => route('admin.custom.inspirasi.update', $insp['id']),
+                            ];
                         @endphp
-                        <div class="overflow-hidden rounded-2xl border border-pink-100 bg-blush/50 p-2.5">
-                            <img src="{{ $imgSrc }}"
-                                 alt="{{ $insp['title'] ?? 'Inspirasi' }}"
-                                 class="h-28 w-full rounded-xl object-cover">
-                            <p class="mt-2 truncate text-xs font-bold text-ink">{{ $insp['title'] ?? '-' }}</p>
-                            <p class="text-xs font-semibold text-mauve">
-                                Rp {{ number_format($insp['price'] ?? 0, 0, ',', '.') }}
-                            </p>
+                        <div class="flex flex-col justify-between overflow-hidden rounded-2xl border border-pink-100 bg-blush/50 p-2.5">
+                            <div>
+                                <img src="{{ $imgSrc }}"
+                                     alt="{{ $insp['title'] ?? 'Inspirasi' }}"
+                                     class="h-28 w-full rounded-xl object-cover">
+                                <p class="mt-2 truncate text-xs font-bold text-ink">{{ $insp['title'] ?? '-' }}</p>
+                                <p class="text-xs font-semibold text-mauve">
+                                    Rp {{ number_format($insp['price'] ?? 0, 0, ',', '.') }}
+                                </p>
+                                @if(!empty($insp['description']))
+                                    <p class="mt-1 line-clamp-2 text-[11px] leading-4 text-muted">
+                                        {{ $insp['description'] }}
+                                    </p>
+                                @endif
+                            </div>
+
                             <div class="mt-2.5 flex flex-col gap-1.5">
-                                <form action="{{ route('admin.custom.inspirasi.update-image', $insp['id']) }}"
-                                      method="POST"
-                                      enctype="multipart/form-data">
-                                    @csrf
-                                    <label class="flex w-full cursor-pointer items-center justify-center gap-1 rounded-full bg-pinksoft py-1.5 text-[11px] font-semibold text-mauve transition hover:bg-pink-100">
-                                        <input type="file"
-                                               name="image"
-                                               accept="image/*"
-                                               class="hidden"
-                                               onchange="if(this.files && this.files.length){ this.form.submit(); }">
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z"/>
-                                        </svg>
-                                        <span>Edit Gambar</span>
-                                    </label>
-                                </form>
+                                <button type="button"
+                                        @click='openEditModal(@json($editPayload))'
+                                        class="flex w-full items-center justify-center gap-1 rounded-full bg-pinksoft py-1.5 text-[11px] font-semibold text-mauve transition hover:bg-pink-100">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z"/>
+                                    </svg>
+                                    <span>Edit Gambar &amp; Detail</span>
+                                </button>
 
                                 <form action="{{ route('admin.custom.inspirasi.destroy', $insp['id']) }}"
                                       method="POST"
-                                      onsubmit="return confirm('Hapus produk ini dari galeri inspirasi?')">
+                                      onsubmit="return confirm('Hapus item ini dari galeri inspirasi?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
@@ -545,71 +568,258 @@
                 </div>
             @endif
 
-            <!-- PILIH PRODUK DARI KATALOG YANG SUDAH ADA -->
-            <div class="space-y-3 rounded-2xl bg-pinksoft/60 p-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="text-xs font-bold text-mauve">+ Pilih dari Produk Katalog yang Sudah Ada</p>
-                    <input type="text"
-                           x-model="inspSearch"
-                           placeholder="Cari produk katalog..."
-                           class="w-full rounded-full border border-pink-100 bg-white px-3.5 py-1.5 text-xs text-ink outline-none focus:border-mauve sm:w-48">
+            <!-- TAMBAH INSPIRASI: JENIS PRODUK BARU ATAU PILIH DARI KATALOG -->
+            <div class="space-y-4 rounded-2xl bg-pinksoft/60 p-4">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button"
+                            @click="addTab = 'custom'"
+                            class="rounded-full px-4 py-2 text-xs font-semibold transition"
+                            :class="addTab === 'custom' ? 'bg-mauve text-white shadow-sm' : 'bg-white text-ink hover:bg-pink-100'">
+                        + Tambah Jenis Produk Baru
+                    </button>
+                    <button type="button"
+                            @click="addTab = 'catalog'"
+                            class="rounded-full px-4 py-2 text-xs font-semibold transition"
+                            :class="addTab === 'catalog' ? 'bg-mauve text-white shadow-sm' : 'bg-white text-ink hover:bg-pink-100'">
+                        Pilih dari Katalog
+                    </button>
                 </div>
 
-                @if($catalogProducts->isEmpty())
-                    <div class="rounded-xl bg-white p-4 text-center text-xs text-muted">
-                        Belum ada produk di katalog. Tambahkan produk dulu di menu <strong>Produk</strong>.
-                    </div>
-                @else
-                    <div class="max-h-72 space-y-2 overflow-y-auto pr-1">
-                        @foreach($catalogProducts as $prod)
-                            @php
-                                $vHarga = ($varianHargaMap[$prod->id_produk] ?? null) ?: \App\Support\ProdukVarianHarga::getForProduk($prod);
-                                $minP = \App\Support\ProdukVarianHarga::minPrice($vHarga);
-                                $isAdded = in_array((int) $prod->id_produk, $existingInspProductIds, true)
-                                    || in_array('prod-' . $prod->id_produk, $existingInspIds, true);
-                                $searchKey = strtolower(($prod->nama_produk ?? '') . ' ' . ($prod->kategori->nama_kategori ?? ''));
-                            @endphp
-                            <div class="flex items-center justify-between gap-3 rounded-xl bg-white p-2.5 shadow-sm"
-                                 x-show="inspSearch.trim() === '' || @js($searchKey).includes(inspSearch.trim().toLowerCase())">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <div class="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-pinksoft">
-                                        @if($prod->gambar)
-                                            <img src="{{ asset($prod->gambar) }}"
-                                                 alt="{{ $prod->nama_produk }}"
-                                                 class="h-full w-full object-cover">
-                                        @else
-                                            <div class="flex h-full w-full items-center justify-center text-xs font-bold text-mauve">TAC</div>
-                                        @endif
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="truncate text-xs font-bold text-ink">{{ $prod->nama_produk }}</p>
-                                        <p class="text-[11px] font-semibold text-mauve">
-                                            Mulai Rp {{ number_format($minP, 0, ',', '.') }}
-                                            @if($prod->kategori)
-                                                <span class="font-normal text-muted">• {{ $prod->kategori->nama_kategori }}</span>
-                                            @endif
-                                        </p>
-                                    </div>
-                                </div>
+                <!-- TAB 1: TAMBAH JENIS PRODUK BARU (DI LUAR KATALOG) -->
+                <form action="{{ route('admin.custom.inspirasi.store-custom') }}"
+                      method="POST"
+                      enctype="multipart/form-data"
+                      x-show="addTab === 'custom'"
+                      class="space-y-3">
+                    @csrf
 
-                                @if($isAdded)
-                                    <span class="shrink-0 rounded-full bg-sage px-3 py-1.5 text-[11px] font-semibold text-sageDark">
-                                        ✓ Sudah di Galeri
-                                    </span>
-                                @else
-                                    <form action="{{ route('admin.custom.inspirasi.store') }}" method="POST" class="shrink-0">
-                                        @csrf
-                                        <input type="hidden" name="id_produk" value="{{ $prod->id_produk }}">
-                                        <button type="submit"
-                                                class="rounded-full bg-mauve px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-mauvedark">
-                                            + Tambahkan
-                                        </button>
-                                    </form>
-                                @endif
+                    <input type="file"
+                           name="image"
+                           accept="image/*"
+                           x-ref="newInspFile"
+                           @change="const f = $event.target.files[0]; if (f) { const r = new FileReader(); r.onload = e => newPreview = e.target.result; r.readAsDataURL(f); }"
+                           class="hidden"
+                           required>
+
+                    <button type="button"
+                            @click="$refs.newInspFile.click()"
+                            class="flex h-36 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-pink-200 bg-white text-mauve transition hover:bg-blush">
+                        <template x-if="newPreview">
+                            <img :src="newPreview" alt="Preview Jenis Produk Baru" class="h-full w-full object-cover">
+                        </template>
+                        <template x-if="!newPreview">
+                            <div class="flex flex-col items-center gap-1.5 px-4 text-center">
+                                <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
+                                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                    <path stroke-linecap="round" d="M12 9v6M9 12h6"/>
+                                </svg>
+                                <span class="text-xs font-semibold">Klik untuk unggah 1 foto produk baru</span>
+                                <span class="text-[11px] text-muted">JPG, PNG, WEBP • maks. 10 MB</span>
                             </div>
-                        @endforeach
+                        </template>
+                    </button>
+
+                    <div class="grid gap-2.5 sm:grid-cols-2">
+                        <div class="rounded-xl bg-white p-3 shadow-sm">
+                            <label for="new_insp_title" class="block text-[11px] text-muted">Nama / Jenis Produk *</label>
+                            <input type="text"
+                                   id="new_insp_title"
+                                   name="title"
+                                   value="{{ old('title') }}"
+                                   placeholder="Contoh: Buket Balon &amp; Boneka"
+                                   class="mt-1 w-full border-0 bg-transparent p-0 text-xs font-bold text-ink outline-none"
+                                   required>
+                        </div>
+
+                        <div class="rounded-xl bg-white p-3 shadow-sm">
+                            <label for="new_insp_price" class="block text-[11px] text-muted">Harga Referensi *</label>
+                            <div class="mt-1 flex items-center gap-1">
+                                <span class="text-xs font-bold text-mauve">Rp</span>
+                                <input type="number"
+                                       id="new_insp_price"
+                                       name="price"
+                                       value="{{ old('price') }}"
+                                       min="0"
+                                       placeholder="225000"
+                                       class="w-full border-0 bg-transparent p-0 text-xs font-bold text-mauve outline-none"
+                                       required>
+                            </div>
+                        </div>
                     </div>
-                @endif
+
+                    <div class="rounded-xl bg-white p-3 shadow-sm">
+                        <label for="new_insp_desc" class="block text-[11px] text-muted">Deskripsi Produk / Kreasi (Opsional)</label>
+                        <textarea id="new_insp_desc"
+                                  name="description"
+                                  rows="2"
+                                  placeholder="Detail bunga, warna wrapping, atau keunikan buket..."
+                                  class="mt-1 w-full border-0 bg-transparent p-0 text-xs text-ink outline-none">{{ old('description') }}</textarea>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full rounded-full bg-mauve py-2.5 text-xs font-semibold text-white transition hover:bg-mauvedark">
+                        + Simpan ke Galeri Inspirasi
+                    </button>
+                </form>
+
+                <!-- TAB 2: PILIH DARI PRODUK KATALOG YANG SUDAH ADA -->
+                <div x-cloak x-show="addTab === 'catalog'" class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-mauve">+ Pilih dari Produk Katalog yang Sudah Ada</p>
+                        <input type="text"
+                               x-model="inspSearch"
+                               placeholder="Cari produk katalog..."
+                               class="w-full rounded-full border border-pink-100 bg-white px-3.5 py-1.5 text-xs text-ink outline-none focus:border-mauve sm:w-48">
+                    </div>
+
+                    @if($catalogProducts->isEmpty())
+                        <div class="rounded-xl bg-white p-4 text-center text-xs text-muted">
+                            Belum ada produk di katalog. Tambahkan produk dulu di menu <strong>Produk</strong>.
+                        </div>
+                    @else
+                        <div class="max-h-72 space-y-2 overflow-y-auto pr-1">
+                            @foreach($catalogProducts as $prod)
+                                @php
+                                    $vHarga = ($varianHargaMap[$prod->id_produk] ?? null) ?: \App\Support\ProdukVarianHarga::getForProduk($prod);
+                                    $minP = \App\Support\ProdukVarianHarga::minPrice($vHarga);
+                                    $isAdded = in_array((int) $prod->id_produk, $existingInspProductIds, true)
+                                        || in_array('prod-' . $prod->id_produk, $existingInspIds, true);
+                                    $searchKey = strtolower(($prod->nama_produk ?? '') . ' ' . ($prod->kategori->nama_kategori ?? ''));
+                                @endphp
+                                <div class="flex items-center justify-between gap-3 rounded-xl bg-white p-2.5 shadow-sm"
+                                     x-show="inspSearch.trim() === '' || @js($searchKey).includes(inspSearch.trim().toLowerCase())">
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <div class="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-pinksoft">
+                                            @if($prod->gambar)
+                                                <img src="{{ asset($prod->gambar) }}"
+                                                     alt="{{ $prod->nama_produk }}"
+                                                     class="h-full w-full object-cover">
+                                            @else
+                                                <div class="flex h-full w-full items-center justify-center text-xs font-bold text-mauve">TAC</div>
+                                            @endif
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-xs font-bold text-ink">{{ $prod->nama_produk }}</p>
+                                            <p class="text-[11px] font-semibold text-mauve">
+                                                Mulai Rp {{ number_format($minP, 0, ',', '.') }}
+                                                @if($prod->kategori)
+                                                    <span class="font-normal text-muted">• {{ $prod->kategori->nama_kategori }}</span>
+                                                @endif
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    @if($isAdded)
+                                        <span class="shrink-0 rounded-full bg-sage px-3 py-1.5 text-[11px] font-semibold text-sageDark">
+                                            ✓ Sudah di Galeri
+                                        </span>
+                                    @else
+                                        <form action="{{ route('admin.custom.inspirasi.store') }}" method="POST" class="shrink-0">
+                                            @csrf
+                                            <input type="hidden" name="id_produk" value="{{ $prod->id_produk }}">
+                                            <button type="submit"
+                                                    class="rounded-full bg-mauve px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-mauvedark">
+                                                + Tambahkan
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- MODAL EDIT GAMBAR, DETAIL & DESKRIPSI INSPIRASI -->
+            <div x-cloak
+                 x-show="editModalOpen"
+                 @keydown.escape.window="editModalOpen = false"
+                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+                <div @click.outside="editModalOpen = false"
+                     class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[28px] border border-pink-100 bg-white p-5 shadow-2xl sm:p-6">
+                    <div class="mb-4 flex items-center justify-between gap-2">
+                        <h3 class="font-serif text-lg font-bold text-ink">Edit Gambar &amp; Deskripsi</h3>
+                        <button type="button"
+                                @click="editModalOpen = false"
+                                class="flex h-8 w-8 items-center justify-center rounded-full bg-pinksoft text-mauve hover:bg-pink-100">
+                            ✕
+                        </button>
+                    </div>
+
+                    <form :action="editItem.updateUrl"
+                          method="POST"
+                          enctype="multipart/form-data"
+                          class="space-y-3.5">
+                        @csrf
+
+                        <div class="overflow-hidden rounded-2xl border border-pink-100 bg-blush p-2">
+                            <img :src="editPreview"
+                                 alt="Preview Gambar Inspirasi"
+                                 class="h-44 w-full rounded-xl object-cover">
+
+                            <input type="file"
+                                   name="image"
+                                   accept="image/*"
+                                   x-ref="editImageInput"
+                                   @change="const f = $event.target.files[0]; if (f) { const r = new FileReader(); r.onload = e => editPreview = e.target.result; r.readAsDataURL(f); }"
+                                   class="hidden">
+
+                            <button type="button"
+                                    @click="$refs.editImageInput.click()"
+                                    class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-white py-2 text-xs font-semibold text-mauve shadow-sm transition hover:bg-pinksoft">
+                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                    <circle cx="8.5" cy="9.5" r="1.5"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-5-5-6 6-2-2-5 5"/>
+                                </svg>
+                                <span>Ganti Gambar</span>
+                            </button>
+                        </div>
+
+                        <div class="rounded-xl bg-pinksoft/60 p-3">
+                            <label class="block text-[11px] font-semibold text-muted">Nama / Jenis Produk *</label>
+                            <input type="text"
+                                   name="title"
+                                   x-model="editItem.title"
+                                   class="mt-1 w-full rounded-lg bg-white px-3 py-2 text-xs font-bold text-ink outline-none focus:ring-1 focus:ring-mauve"
+                                   required>
+                        </div>
+
+                        <div class="rounded-xl bg-pinksoft/60 p-3">
+                            <label class="block text-[11px] font-semibold text-muted">Harga Referensi *</label>
+                            <div class="mt-1 flex items-center gap-1.5 rounded-lg bg-white px-3 py-2">
+                                <span class="text-xs font-bold text-mauve">Rp</span>
+                                <input type="number"
+                                       name="price"
+                                       min="0"
+                                       x-model="editItem.price"
+                                       class="w-full border-0 bg-transparent p-0 text-xs font-bold text-mauve outline-none"
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-pinksoft/60 p-3">
+                            <label class="block text-[11px] font-semibold text-muted">Deskripsi</label>
+                            <textarea name="description"
+                                      rows="3"
+                                      x-model="editItem.description"
+                                      placeholder="Tambahkan deskripsi detail buket atau kreasi..."
+                                      class="mt-1 w-full rounded-lg bg-white px-3 py-2 text-xs text-ink outline-none focus:ring-1 focus:ring-mauve"></textarea>
+                        </div>
+
+                        <div class="flex gap-2.5 pt-1">
+                            <button type="button"
+                                    @click="editModalOpen = false"
+                                    class="rounded-full bg-pinksoft px-5 py-2.5 text-xs font-semibold text-mauve hover:bg-pink-100">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                    class="flex-1 rounded-full bg-mauve py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-mauvedark">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </section>
 
