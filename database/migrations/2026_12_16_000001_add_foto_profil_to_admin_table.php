@@ -10,7 +10,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('admin') && !Schema::hasColumn('admin', 'foto_profil')) {
             Schema::table('admin', function (Blueprint $table) {
-                $table->string('foto_profil')->nullable()->after('phone');
+                $table->string('foto_profil')->nullable();
             });
         }
     }
