@@ -35,10 +35,10 @@ class PelangganAuthController extends Controller
         ]);
 
         $pelanggan = Pelanggan::create([
-            'nama' => $validated['nama'],
-            'alamat' => $validated['alamat'],
-            'email' => $validated['email'],
-            'no_hp' => $validated['no_hp'],
+            'nama' => trim($validated['nama']),
+            'alamat' => trim($validated['alamat']),
+            'email' => strtolower(trim($validated['email'])),
+            'no_hp' => trim($validated['no_hp']),
             'password' => Hash::make($validated['password']),
         ]);
 
@@ -75,17 +75,16 @@ class PelangganAuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $pelanggan = Pelanggan::where('email', trim((string) $credentials['email']))->first();
+        $email = strtolower(trim((string) $credentials['email']));
+        $pelanggan = Pelanggan::whereRaw('LOWER(email) = ?', [$email])->first();
         $plainPassword = (string) $credentials['password'];
         $isValid = false;
 
         if ($pelanggan) {
             $stored = (string) ($pelanggan->password ?? '');
-            $isBcrypt = str_starts_with($stored, '$2y$')
-                || str_starts_with($stored, '$2a$')
-                || str_starts_with($stored, '$2b$');
+            $isHashed = password_get_info($stored)['algo'] !== null;
 
-            if ($isBcrypt) {
+            if ($isHashed) {
                 $isValid = Hash::check($plainPassword, $stored);
             } elseif ($stored !== '' && hash_equals($stored, $plainPassword)) {
                 $isValid = true;

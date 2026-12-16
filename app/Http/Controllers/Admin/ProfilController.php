@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use App\Support\StoreProfileConfig;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -25,10 +26,18 @@ class ProfilController extends Controller
 
     public function uploadAvatar(Request $request)
     {
+        $admin = Auth::guard('admin')->user();
+
+        if (!$admin) {
+            return response()->json([
+                'message' => 'Sesi admin tidak ditemukan.',
+            ], 401);
+        }
+
         if ($request->boolean('remove')) {
-            $old = StoreProfileConfig::load()['admin_avatar'] ?? null;
-            $this->deleteStoreImageFile($old);
-            StoreProfileConfig::save(['admin_avatar' => null]);
+            $old = $admin->foto_profil;
+            $admin->update(['foto_profil' => null]);
+            $this->deleteAdminAvatarIfUnused($old, (int) $admin->getKey());
 
             return response()->json([
                 'message' => 'Foto profil admin dihapus.',
@@ -40,10 +49,10 @@ class ProfilController extends Controller
             'admin_avatar' => 'required|image|max:10240',
         ]);
 
-        $old = StoreProfileConfig::load()['admin_avatar'] ?? null;
+        $old = $admin->foto_profil;
         $path = $this->storePublicImage($request->file('admin_avatar'), 'admin-avatar');
-        $this->deleteStoreImageFile($old);
-        StoreProfileConfig::save(['admin_avatar' => $path]);
+        $admin->update(['foto_profil' => $path]);
+        $this->deleteAdminAvatarIfUnused($old, (int) $admin->getKey());
 
         return response()->json([
             'message' => 'Foto profil admin berhasil diperbarui!',
@@ -104,14 +113,14 @@ class ProfilController extends Controller
         ]);
 
         if ($request->boolean('remove_avatar')) {
-            $old = StoreProfileConfig::load()['admin_avatar'] ?? null;
-            $this->deleteStoreImageFile($old);
-            StoreProfileConfig::save(['admin_avatar' => null]);
+            $old = $admin->foto_profil;
+            $admin->update(['foto_profil' => null]);
+            $this->deleteAdminAvatarIfUnused($old, (int) $pkVal);
         } elseif ($request->hasFile('admin_avatar')) {
-            $old = StoreProfileConfig::load()['admin_avatar'] ?? null;
+            $old = $admin->foto_profil;
             $path = $this->storePublicImage($request->file('admin_avatar'), 'admin-avatar');
-            $this->deleteStoreImageFile($old);
-            StoreProfileConfig::save(['admin_avatar' => $path]);
+            $admin->update(['foto_profil' => $path]);
+            $this->deleteAdminAvatarIfUnused($old, (int) $pkVal);
         }
 
         return redirect()->route('admin.profil.index')
@@ -209,5 +218,22 @@ class ProfilController extends Controller
         if (str_starts_with($path, 'storage/')) {
             Storage::disk('public')->delete(substr($path, strlen('storage/')));
         }
+    }
+
+    private function deleteAdminAvatarIfUnused(?string $path, int $excludeAdminId): void
+    {
+        if (!$path) {
+            return;
+        }
+
+        $stillUsed = Admin::where('id', '!=', $excludeAdminId)
+            ->where('foto_profil', $path)
+            ->exists();
+
+        if ($stillUsed) {
+            return;
+        }
+
+        $this->deleteStoreImageFile($path);
     }
 }

@@ -71,19 +71,19 @@ class AuthController extends Controller
         ]);
 
         $contact = trim((string) $request->contact);
-        $field = filter_var($contact, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+        $isEmail = filter_var($contact, FILTER_VALIDATE_EMAIL) !== false;
         $plainPassword = (string) $request->password;
 
-        $admin = Admin::where($field, $contact)->first();
+        $admin = $isEmail
+            ? Admin::whereRaw('LOWER(email) = ?', [strtolower($contact)])->first()
+            : Admin::where('phone', $contact)->first();
         $isValid = false;
 
         if ($admin) {
             $stored = (string) ($admin->password ?? '');
-            $isBcrypt = str_starts_with($stored, '$2y$')
-                || str_starts_with($stored, '$2a$')
-                || str_starts_with($stored, '$2b$');
+            $isHashed = password_get_info($stored)['algo'] !== null;
 
-            if ($isBcrypt) {
+            if ($isHashed) {
                 $isValid = Hash::check($plainPassword, $stored);
             } elseif ($stored !== '' && hash_equals($stored, $plainPassword)) {
                 $isValid = true;

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class GoogleAuthController extends Controller
@@ -36,14 +37,16 @@ class GoogleAuthController extends Controller
                 ->with('error', 'Login/Daftar dengan Google belum dikonfigurasi. Lengkapi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di file .env terlebih dahulu.');
         }
 
+        $redirectUri = $this->resolveRedirectUri($request);
+
         $state = Str::random(40);
         session([
             'google_oauth_state' => $state,
             'google_oauth_portal' => $portal,
             'google_oauth_intent' => $intent,
+            'google_oauth_redirect_uri' => $redirectUri,
         ]);
-
-        $redirectUri = trim((string) config('services.google.redirect')) ?: route('auth.google.callback');
+        $request->session()->save();
 
         $query = http_build_query([
             'client_id' => $clientId,
@@ -55,6 +58,37 @@ class GoogleAuthController extends Controller
         ]);
 
         return redirect()->away('https://accounts.google.com/o/oauth2/v2/auth?' . $query);
+    }
+
+    private function resolveRedirectUri(Request $request): string
+    {
+        $scheme = $request->getScheme();
+        $httpHost = $request->getHttpHost();
+
+        $appUrl = trim((string) config('app.url'));
+        if ($appUrl !== '') {
+            $appScheme = parse_url($appUrl, PHP_URL_SCHEME);
+            $appHost = parse_url($appUrl, PHP_URL_HOST);
+            if ($appScheme === 'https' && $appHost && strcasecmp($appHost, $request->getHost()) === 0) {
+                $scheme = 'https';
+            }
+        }
+
+        $requestCallback = $scheme . '://' . $httpHost . '/auth/google/callback';
+        $configured = trim((string) config('services.google.redirect'));
+
+        if ($configured !== '') {
+            $configuredHost = parse_url($configured, PHP_URL_HOST);
+            $configuredPort = parse_url($configured, PHP_URL_PORT);
+            $requestHost = $request->getHost();
+            $requestPort = $request->getPort();
+
+            if ($configuredHost && strcasecmp($configuredHost, $requestHost) === 0 && $configuredPort === $requestPort) {
+                return $configured;
+            }
+        }
+
+        return $requestCallback;
     }
 
     public function callback(Request $request)
@@ -87,7 +121,8 @@ class GoogleAuthController extends Controller
 
         $clientId = trim((string) config('services.google.client_id'));
         $clientSecret = trim((string) config('services.google.client_secret'));
-        $redirectUri = trim((string) config('services.google.redirect')) ?: route('auth.google.callback');
+        $redirectUri = trim((string) session()->pull('google_oauth_redirect_uri', ''))
+            ?: $this->resolveRedirectUri($request);
 
         if ($clientId === '' || $clientSecret === '') {
             return redirect()->route($fallback)
@@ -104,8 +139,15 @@ class GoogleAuthController extends Controller
             ]);
 
             if (!$tokenResponse->successful()) {
+                Log::warning('Google OAuth token exchange failed', [
+                    'status' => $tokenResponse->status(),
+                    'error' => $tokenResponse->json('error'),
+                    'error_description' => $tokenResponse->json('error_description'),
+                    'redirect_uri' => $redirectUri,
+                ]);
+
                 return redirect()->route($fallback)
-                    ->with('error', 'Gagal menukar token dari Google. Pastikan konfigurasi OAuth dan Redirect URI sesuai.');
+                    ->with('error', 'Gagal menukar token dari Google. Pastikan Redirect URI (' . $redirectUri . ') sudah terdaftar di Google Cloud Console.');
             }
 
             $accessToken = (string) ($tokenResponse->json('access_token') ?? '');
@@ -137,7 +179,7 @@ class GoogleAuthController extends Controller
         }
 
         if ($portal === 'admin') {
-            $admin = Admin::where('email', $email)->first();
+            $admin = Admin::whereRaw('LOWER(email) = ?', [$email])->first();
 
             if (!$admin && $intent === 'login') {
                 return redirect()->route('admin.login')
@@ -166,7 +208,7 @@ class GoogleAuthController extends Controller
         }
 
         // Portal Pelanggan (User)
-        $pelanggan = Pelanggan::where('email', $email)->first();
+        $pelanggan = Pelanggan::whereRaw('LOWER(email) = ?', [$email])->first();
         $createdNew = false;
 
         if (!$pelanggan) {

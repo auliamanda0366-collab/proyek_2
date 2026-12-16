@@ -173,9 +173,13 @@
 <body>
 <div class="card">
     <span class="badge">{{ $isAdmin ? 'ADMIN PORTAL' : 'TAC FLORISTRY' }}</span>
-    <h2>Masukkan Kode Gmail</h2>
+    <h2>{{ !empty($verifiedToken) ? 'Buat Kata Sandi Baru' : 'Masukkan Kode Gmail' }}</h2>
     <p class="subtitle">
-        Kami telah mengirimkan kode 6 digit ke <strong>{{ $email }}</strong>. Masukkan kode tersebut dan buat kata sandi baru Anda.
+        @if(!empty($verifiedToken))
+            Tautan verifikasi untuk <strong>{{ $email }}</strong> valid. Silakan langsung masukkan kata sandi baru Anda.
+        @else
+            Kami telah mengirimkan kode 6 digit &amp; tautan reset ke <strong>{{ $email }}</strong>. Masukkan kode tersebut atau klik tautan dari Gmail untuk membuat kata sandi baru.
+        @endif
     </p>
 
     @if(session('success'))
@@ -186,11 +190,15 @@
         <div class="alert alert-error">{{ session('error') }}</div>
     @endif
 
+    @if(!empty($tokenError))
+        <div class="alert alert-error">{{ $tokenError }}</div>
+    @endif
+
     @if($errors->any())
         <div class="alert alert-error">{{ $errors->first() }}</div>
     @endif
 
-    @if(!empty($devCode))
+    @if(!empty($devCode) && empty($verifiedToken))
         <div class="alert alert-dev">
             <strong>Mode Uji Lokal (MAIL_MAILER=log):</strong> Kode verifikasi Anda adalah <strong>{{ $devCode }}</strong>. (Atur Gmail SMTP di <code>.env</code> untuk mengirim ke inbox asli).
         </div>
@@ -200,17 +208,21 @@
         @csrf
         <input type="hidden" name="email" value="{{ $email }}">
 
-        <label for="otp_code">Kode Verifikasi 6 Digit</label>
-        <input type="text"
-               id="otp_code"
-               name="otp_code"
-               class="otp-input"
-               value="{{ old('otp_code') }}"
-               inputmode="numeric"
-               pattern="[0-9]{6}"
-               maxlength="6"
-               placeholder="••••••"
-               required autofocus>
+        @if(!empty($verifiedToken))
+            <input type="hidden" name="reset_token" value="{{ $verifiedToken }}">
+        @else
+            <label for="otp_code">Kode Verifikasi 6 Digit</label>
+            <input type="text"
+                   id="otp_code"
+                   name="otp_code"
+                   class="otp-input"
+                   value="{{ old('otp_code') }}"
+                   inputmode="numeric"
+                   pattern="[0-9]{6}"
+                   maxlength="6"
+                   placeholder="••••••"
+                   required autofocus>
+        @endif
 
         <label for="password">Kata Sandi Baru</label>
         <div class="password-wrapper">

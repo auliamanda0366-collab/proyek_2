@@ -77,44 +77,79 @@ class ProfilePhotoVisibilityTest extends TestCase
             ->assertSee($pelanggan->foto_profil);
     }
 
-    public function test_admin_avatar_and_store_logo_save_to_public_images(): void
+    public function test_admin_avatar_is_isolated_per_admin_and_store_logo_saves_to_public_images(): void
     {
         Storage::fake('local');
 
-        $admin = Admin::create([
-            'name' => 'Admin Avatar Test',
-            'email' => 'admin-avatar-' . uniqid() . '@tacfloristry.com',
+        $adminA = Admin::create([
+            'name' => 'Admin A',
+            'email' => 'admin-a-' . uniqid() . '@tacfloristry.com',
             'phone' => '0812' . random_int(10000000, 99999999),
             'password' => Hash::make('Password123!'),
             'role' => 'admin',
         ]);
 
-        $this->actingAs($admin, 'admin');
-
-        $avatarRes = $this->postJson(route('admin.profil.avatar'), [
-            'admin_avatar' => UploadedFile::fake()->image('admin.png', 300, 300),
+        $adminB = Admin::create([
+            'name' => 'Admin B',
+            'email' => 'admin-b-' . uniqid() . '@tacfloristry.com',
+            'phone' => '0813' . random_int(10000000, 99999999),
+            'password' => Hash::make('Password123!'),
+            'role' => 'admin',
         ]);
-        $avatarRes->assertOk();
+
+        $this->actingAs($adminA, 'admin');
+
+        $this->postJson(route('admin.profil.avatar'), [
+            'admin_avatar' => UploadedFile::fake()->image('admin-a.png', 300, 300),
+        ])->assertOk();
 
         $logoRes = $this->postJson(route('admin.profil.logo'), [
             'store_logo' => UploadedFile::fake()->image('logo.png', 300, 300),
         ]);
         $logoRes->assertOk();
 
+        $adminA->refresh();
+        $adminB->refresh();
         $store = \App\Support\StoreProfileConfig::load();
-        $this->assertStringStartsWith('images/admin-avatar-', (string) $store['admin_avatar']);
+
+        $this->assertNotNull($adminA->foto_profil);
+        $this->assertStringStartsWith('images/admin-avatar-', (string) $adminA->foto_profil);
+        $this->assertNull($adminB->foto_profil);
         $this->assertStringStartsWith('images/store-logo-', (string) $store['store_logo']);
 
-        $this->createdFiles[] = $store['admin_avatar'];
+        $this->createdFiles[] = $adminA->foto_profil;
         $this->createdFiles[] = $store['store_logo'];
 
-        $this->assertFileExists(public_path($store['admin_avatar']));
+        $this->assertFileExists(public_path($adminA->foto_profil));
         $this->assertFileExists(public_path($store['store_logo']));
 
+        // Admin B upload avatarnya sendiri, tidak menimpa avatar Admin A
+        $this->actingAs($adminB, 'admin');
+        $this->postJson(route('admin.profil.avatar'), [
+            'admin_avatar' => UploadedFile::fake()->image('admin-b.png', 300, 300),
+        ])->assertOk();
+
+        $adminA->refresh();
+        $adminB->refresh();
+        $this->createdFiles[] = $adminB->foto_profil;
+
+        $this->assertNotSame($adminA->foto_profil, $adminB->foto_profil);
+        $this->assertFileExists(public_path($adminA->foto_profil));
+        $this->assertFileExists(public_path($adminB->foto_profil));
+
+        // Header dashboard Admin B hanya menampilkan foto Admin B, bukan Admin A
         $this->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee($store['admin_avatar'])
+            ->assertSee($adminB->foto_profil)
+            ->assertDontSee($adminA->foto_profil)
             ->assertSee($store['store_logo']);
+
+        // Header dashboard Admin A tetap menampilkan foto Admin A
+        $this->actingAs($adminA, 'admin')
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee($adminA->foto_profil)
+            ->assertDontSee($adminB->foto_profil);
 
         $this->get(route('beranda'))
             ->assertOk()

@@ -55,10 +55,12 @@ class PasswordOtpStore
         $all = self::loadAll();
         $key = self::makeKey($portal, $email);
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $token = bin2hex(random_bytes(32));
         $now = time();
 
         $all[$key] = [
             'code_hash' => Hash::make($code),
+            'token_hash' => hash('sha256', $token),
             'expires_at' => $now + self::TTL_SECONDS,
             'attempts' => 0,
             'sent_at' => $now,
@@ -68,6 +70,7 @@ class PasswordOtpStore
 
         return [
             'code' => $code,
+            'token' => $token,
             'expires_minutes' => (int) (self::TTL_SECONDS / 60),
         ];
     }
@@ -131,6 +134,43 @@ class PasswordOtpStore
         return [
             'ok' => true,
             'message' => 'Kode verifikasi valid.',
+        ];
+    }
+
+    public static function verifyToken(string $portal, string $email, string $token): array
+    {
+        $all = self::loadAll();
+        $key = self::makeKey($portal, $email);
+        $record = $all[$key] ?? null;
+
+        if (!is_array($record) || empty($record['token_hash'])) {
+            return [
+                'ok' => false,
+                'message' => 'Tautan reset kata sandi belum diminta atau sudah kedaluwarsa.',
+            ];
+        }
+
+        if (time() > (int) ($record['expires_at'] ?? 0)) {
+            unset($all[$key]);
+            self::saveAll($all);
+
+            return [
+                'ok' => false,
+                'message' => 'Tautan reset kata sandi sudah kedaluwarsa. Silakan kirim ulang email.',
+            ];
+        }
+
+        $incomingHash = hash('sha256', trim($token));
+        if (!hash_equals((string) $record['token_hash'], $incomingHash)) {
+            return [
+                'ok' => false,
+                'message' => 'Tautan reset kata sandi tidak valid.',
+            ];
+        }
+
+        return [
+            'ok' => true,
+            'message' => 'Tautan verifikasi Gmail valid.',
         ];
     }
 

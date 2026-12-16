@@ -8,6 +8,7 @@ use App\Models\Pelanggan;
 use App\Support\PasswordOtpStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules\Password;
 
@@ -62,7 +63,7 @@ class PasswordResetOtpController extends Controller
 
     private function showVerifyForm(Request $request, string $portal)
     {
-        $email = old('email', (string) ($request->query('email') ?: session("otp_reset_email_{$portal}", '')));
+        $email = strtolower(trim((string) old('email', (string) ($request->query('email') ?: session("otp_reset_email_{$portal}", '')))));
 
         if ($email === '') {
             $requestRoute = $portal === 'admin' ? 'admin.password.request' : 'pelanggan.password.request';
@@ -71,9 +72,25 @@ class PasswordResetOtpController extends Controller
                 ->with('error', 'Masukkan email Gmail terlebih dahulu untuk menerima kode verifikasi.');
         }
 
+        $token = trim((string) old('reset_token', (string) $request->query('token', '')));
+        $verifiedToken = null;
+        $tokenError = null;
+
+        if ($token !== '') {
+            $tokenResult = PasswordOtpStore::verifyToken($portal, $email, $token);
+            if ($tokenResult['ok']) {
+                $verifiedToken = $token;
+                session(["otp_reset_email_{$portal}" => $email]);
+            } else {
+                $tokenError = $tokenResult['message'];
+            }
+        }
+
         return view('auth.password-otp-verify', [
             'portal' => $portal,
             'email' => $email,
+            'verifiedToken' => $verifiedToken,
+            'tokenError' => $tokenError,
         ]);
     }
 
@@ -89,11 +106,11 @@ class PasswordResetOtpController extends Controller
         $email = strtolower(trim($validated['email']));
 
         if ($portal === 'admin') {
-            $account = Admin::where('email', $email)->first();
+            $account = Admin::whereRaw('LOWER(email) = ?', [$email])->first();
             $recipientName = $account?->name ?? 'Admin TAC Floristry';
             $verifyRoute = 'admin.password.verify.form';
         } else {
-            $account = Pelanggan::where('email', $email)->first();
+            $account = Pelanggan::whereRaw('LOWER(email) = ?', [$email])->first();
             $recipientName = $account?->nama ?? 'Pelanggan TAC Floristry';
             $verifyRoute = 'pelanggan.password.verify.form';
         }
@@ -111,6 +128,11 @@ class PasswordResetOtpController extends Controller
         }
 
         $issued = PasswordOtpStore::issue($portal, $email);
+        $verifyPath = route($verifyRoute, [
+            'email' => $email,
+            'token' => $issued['token'],
+        ], false);
+        $resetUrl = $request->getSchemeAndHttpHost() . $verifyPath;
 
         try {
             Mail::to($email)->send(new PasswordResetOtpMail(
@@ -118,8 +140,14 @@ class PasswordResetOtpController extends Controller
                 otpCode: $issued['code'],
                 portalLabel: $portal === 'admin' ? 'Admin' : 'Pelanggan',
                 expiresMinutes: $issued['expires_minutes'],
+                resetUrl: $resetUrl,
             ));
         } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email reset password', [
+                'portal' => $portal,
+                'email' => $email,
+                'error' => $e->getMessage(),
+            ]);
             PasswordOtpStore::clear($portal, $email);
 
             return back()
@@ -141,9 +169,12 @@ class PasswordResetOtpController extends Controller
 
     private function resetPassword(Request $request, string $portal)
     {
+        $hasToken = $request->filled('reset_token');
+
         $validated = $request->validate([
             'email' => 'required|email|max:100',
-            'otp_code' => 'required|digits:6',
+            'reset_token' => 'nullable|string',
+            'otp_code' => $hasToken ? 'nullable|digits:6' : 'required|digits:6',
             'password' => [
                 'required',
                 'confirmed',
@@ -157,19 +188,23 @@ class PasswordResetOtpController extends Controller
         ]);
 
         $email = strtolower(trim($validated['email']));
-        $result = PasswordOtpStore::verify($portal, $email, $validated['otp_code']);
+        $result = $hasToken
+            ? PasswordOtpStore::verifyToken($portal, $email, (string) ($validated['reset_token'] ?? ''))
+            : PasswordOtpStore::verify($portal, $email, (string) ($validated['otp_code'] ?? ''));
 
         if (!$result['ok']) {
+            $errorField = $hasToken ? 'reset_token' : 'otp_code';
+
             return back()
-                ->withErrors(['otp_code' => $result['message']])
+                ->withErrors([$errorField => $result['message']])
                 ->withInput($request->except(['password', 'password_confirmation']));
         }
 
         if ($portal === 'admin') {
-            $account = Admin::where('email', $email)->first();
+            $account = Admin::whereRaw('LOWER(email) = ?', [$email])->first();
             $loginRoute = 'admin.login';
         } else {
-            $account = Pelanggan::where('email', $email)->first();
+            $account = Pelanggan::whereRaw('LOWER(email) = ?', [$email])->first();
             $loginRoute = 'pelanggan.login';
         }
 

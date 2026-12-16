@@ -19,8 +19,17 @@
                     Halo <strong>{{ $recipientName }}</strong>,
                 </p>
                 <p style="margin:0 0 22px;font-size:14px;line-height:1.65;color:#66555a;">
-                    Kami menerima permintaan pemulihan kata sandi untuk akun <strong>{{ $portalLabel }} TAC Floristry</strong> Anda. Gunakan kode verifikasi 6 digit berikut:
+                    Kami menerima permintaan pemulihan kata sandi untuk akun <strong>{{ $portalLabel }} TAC Floristry</strong> Anda. Anda bisa langsung klik tombol di bawah atau masukkan kode verifikasi 6 digit berikut:
                 </p>
+
+                @if(!empty($resetUrl))
+                    <div style="margin:0 0 22px;text-align:center;">
+                        <a href="{{ $resetUrl }}"
+                           style="display:inline-block;padding:14px 28px;border-radius:999px;background:#98465D;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">
+                            Ubah Kata Sandi Sekarang
+                        </a>
+                    </div>
+                @endif
 
                 <div style="margin:0 0 22px;padding:18px 16px;border-radius:18px;background:#fff1f4;border:1px dashed #d77d91;text-align:center;">
                     <span style="display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;color:#98465D;text-transform:uppercase;margin-bottom:8px;">
@@ -31,8 +40,14 @@
                     </span>
                 </div>
 
+                @if(!empty($resetUrl))
+                    <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:#78666b;word-break:break-all;">
+                        Atau buka tautan berikut di browser: <a href="{{ $resetUrl }}" style="color:#98465D;">{{ $resetUrl }}</a>
+                    </p>
+                @endif
+
                 <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#78666b;">
-                    Kode ini berlaku selama <strong>{{ $expiresMinutes }} menit</strong>. Demi keamanan akun Anda, jangan bagikan kode ini kepada siapa pun.
+                    Tautan dan kode ini berlaku selama <strong>{{ $expiresMinutes }} menit</strong>. Demi keamanan akun Anda, jangan bagikan kepada siapa pun.
                 </p>
                 <p style="margin:0;font-size:12px;line-height:1.6;color:#9b888d;">
                     Jika Anda tidak merasa meminta reset kata sandi, silakan abaikan email ini.

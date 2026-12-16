@@ -5,7 +5,10 @@
 @section('content')
 @php
     $store = $storeProfile ?? \App\Support\StoreProfileConfig::load();
-    $avatarUrl = !empty($store['admin_avatar']) ? asset($store['admin_avatar']) : '';
+    $rawAdminAvatar = $admin?->foto_profil;
+    $avatarUrl = !empty($rawAdminAvatar)
+        ? (str_starts_with($rawAdminAvatar, 'http') ? $rawAdminAvatar : asset($rawAdminAvatar))
+        : '';
     $logoUrl = !empty($store['store_logo']) ? asset($store['store_logo']) : '';
 @endphp
 

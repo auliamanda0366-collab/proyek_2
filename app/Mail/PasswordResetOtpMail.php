@@ -17,6 +17,7 @@ class PasswordResetOtpMail extends Mailable
         public string $otpCode,
         public string $portalLabel,
         public int $expiresMinutes = 10,
+        public ?string $resetUrl = null,
     ) {}
 
     public function envelope(): Envelope

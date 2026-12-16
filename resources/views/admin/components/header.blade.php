@@ -8,7 +8,10 @@
     $storeName = $store['store_name'] ?? 'TAC Floristry';
     $storeTagline = $store['store_tagline'] ?? 'BOUQUET & GIFT';
     $storeLogo = !empty($store['store_logo']) ? asset($store['store_logo']) : null;
-    $adminAvatar = !empty($store['admin_avatar']) ? asset($store['admin_avatar']) : null;
+    $rawAdminAvatar = $adminUser?->foto_profil;
+    $adminAvatar = !empty($rawAdminAvatar)
+        ? (str_starts_with($rawAdminAvatar, 'http') ? $rawAdminAvatar : asset($rawAdminAvatar))
+        : null;
 @endphp
 
 <header class="sticky top-0 z-40 border-b border-pink-100/80 bg-white/95 backdrop-blur">
