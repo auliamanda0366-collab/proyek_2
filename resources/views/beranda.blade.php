@@ -1,4 +1,4 @@
-```blade
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -185,7 +185,7 @@
                 <a href="{{ route('produk.index') }}" class="product-card">
 
                     <img
-                        src="{{ asset($item->gambar) }}"
+                        src="{{ asset($item->gambar ?: 'images/bunga-1.jpg') }}"
                         alt="{{ $item->nama_produk }}"
                     >
 

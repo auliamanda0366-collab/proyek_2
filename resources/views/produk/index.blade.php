@@ -134,7 +134,7 @@
                     <div class="product-image">
 
          <img
-                    src="{{ asset($item->gambar) }}"
+                    src="{{ asset($item->gambar ?: 'images/bunga-1.jpg') }}"
                     alt="{{ $item->nama_produk }}"
                 >
 
@@ -189,7 +189,7 @@
                             data-price-small="{{ $varianHarga['small'] }}"
                             data-price-medium="{{ $varianHarga['medium'] }}"
                             data-price-large="{{ $varianHarga['large'] }}"
-                            data-image="{{ asset($item->gambar) }}"
+                            data-image="{{ asset($item->gambar ?: 'images/bunga-1.jpg') }}"
                         >
                             <i class="fa-regular fa-eye"></i>
                             Pilih Ukuran &amp; Detail

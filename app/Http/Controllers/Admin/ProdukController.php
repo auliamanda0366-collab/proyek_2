@@ -7,7 +7,11 @@ use App\Models\Kategori;
 use App\Models\Produk;
 use App\Support\ProdukVarianHarga;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProdukController extends Controller
 {
@@ -69,7 +73,7 @@ class ProdukController extends Controller
         }
 
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = 'storage/' . $request->file('gambar')->store('produk', 'public');
+            $data['gambar'] = $this->storeProdukImage($request->file('gambar'));
         }
 
         $produk = Produk::create($data);
@@ -125,12 +129,17 @@ class ProdukController extends Controller
             $data['harga_large'] = $hargaLarge;
         }
 
+        $oldGambar = $produk->gambar;
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = 'storage/' . $request->file('gambar')->store('produk', 'public');
+            $data['gambar'] = $this->storeProdukImage($request->file('gambar'));
         }
 
         $produk->update($data);
         ProdukVarianHarga::save((int) $produk->id_produk, $hargaSmall, $hargaMedium, $hargaLarge);
+
+        if ($request->hasFile('gambar') && $oldGambar && $oldGambar !== $produk->gambar) {
+            $this->deleteProdukImageIfUnused($oldGambar, (int) $produk->id_produk);
+        }
 
         return redirect()->route('admin.produk.index')
             ->with('success', 'Produk berhasil diperbarui!');
@@ -160,10 +169,56 @@ class ProdukController extends Controller
     {
         $produk = Produk::findOrFail($id);
         $idProduk = (int) $produk->id_produk;
+        $oldGambar = $produk->gambar;
         $produk->delete();
         ProdukVarianHarga::delete($idProduk);
+        $this->deleteProdukImageIfUnused($oldGambar, $idProduk);
 
         return redirect()->route('admin.produk.index')
             ->with('success', 'Produk berhasil dihapus!');
+    }
+
+    /**
+     * Simpan foto produk langsung ke folder public/images agar tetap tampil
+     * bagi semua user setelah deploy tanpa bergantung pada symlink storage.
+     */
+    private function storeProdukImage(UploadedFile $file): string
+    {
+        $destination = public_path('images');
+        File::ensureDirectoryExists($destination);
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+        $filename = 'produk-' . Str::uuid() . '.' . $extension;
+        $file->move($destination, $filename);
+
+        return 'images/' . $filename;
+    }
+
+    private function deleteProdukImageIfUnused(?string $gambarPath, int $excludeProdukId): void
+    {
+        if (!$gambarPath) {
+            return;
+        }
+
+        $stillUsed = Produk::where('id_produk', '!=', $excludeProdukId)
+            ->where('gambar', $gambarPath)
+            ->exists();
+
+        if ($stillUsed) {
+            return;
+        }
+
+        if (str_starts_with($gambarPath, 'images/produk-')) {
+            $fullPath = public_path($gambarPath);
+            if (File::isFile($fullPath)) {
+                File::delete($fullPath);
+            }
+
+            return;
+        }
+
+        if (str_starts_with($gambarPath, 'storage/produk/')) {
+            Storage::disk('public')->delete(substr($gambarPath, strlen('storage/')));
+        }
     }
 }
