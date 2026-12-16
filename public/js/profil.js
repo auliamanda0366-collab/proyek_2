@@ -115,7 +115,14 @@ $('#uploadPhoto')?.addEventListener('change', async event => {
             return;
         }
 
-        $('#profileImage').src = data.photo_url + '?t=' + Date.now();
+        const freshPhotoUrl = data.photo_url + '?t=' + Date.now();
+        $('#profileImage').src = freshPhotoUrl;
+
+        const headerAvatar = $('#headerUserAvatar');
+        if (headerAvatar) {
+            headerAvatar.innerHTML = `<img src="${freshPhotoUrl}" alt="Foto profil" class="header-user-avatar">`;
+        }
+
         showToast(data.message || 'Foto profil berhasil diperbarui!');
     } catch (error) {
         showToast('Terjadi kesalahan saat mengunggah foto.', true);

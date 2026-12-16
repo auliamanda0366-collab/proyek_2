@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Support\StoreProfileConfig;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class ProfilController extends Controller
@@ -24,9 +27,7 @@ class ProfilController extends Controller
     {
         if ($request->boolean('remove')) {
             $old = StoreProfileConfig::load()['admin_avatar'] ?? null;
-            if ($old && str_starts_with($old, 'storage/')) {
-                Storage::disk('public')->delete(substr($old, strlen('storage/')));
-            }
+            $this->deleteStoreImageFile($old);
             StoreProfileConfig::save(['admin_avatar' => null]);
 
             return response()->json([
@@ -39,14 +40,9 @@ class ProfilController extends Controller
             'admin_avatar' => 'required|image|max:10240',
         ]);
 
-        Storage::disk('public')->makeDirectory('store');
-
         $old = StoreProfileConfig::load()['admin_avatar'] ?? null;
-        if ($old && str_starts_with($old, 'storage/')) {
-            Storage::disk('public')->delete(substr($old, strlen('storage/')));
-        }
-
-        $path = 'storage/' . $request->file('admin_avatar')->store('store', 'public');
+        $path = $this->storePublicImage($request->file('admin_avatar'), 'admin-avatar');
+        $this->deleteStoreImageFile($old);
         StoreProfileConfig::save(['admin_avatar' => $path]);
 
         return response()->json([
@@ -59,9 +55,7 @@ class ProfilController extends Controller
     {
         if ($request->boolean('remove')) {
             $old = StoreProfileConfig::load()['store_logo'] ?? null;
-            if ($old && str_starts_with($old, 'storage/')) {
-                Storage::disk('public')->delete(substr($old, strlen('storage/')));
-            }
+            $this->deleteStoreImageFile($old);
             StoreProfileConfig::save(['store_logo' => null]);
 
             return response()->json([
@@ -74,14 +68,9 @@ class ProfilController extends Controller
             'store_logo' => 'required|image|max:10240',
         ]);
 
-        Storage::disk('public')->makeDirectory('store');
-
         $old = StoreProfileConfig::load()['store_logo'] ?? null;
-        if ($old && str_starts_with($old, 'storage/')) {
-            Storage::disk('public')->delete(substr($old, strlen('storage/')));
-        }
-
-        $path = 'storage/' . $request->file('store_logo')->store('store', 'public');
+        $path = $this->storePublicImage($request->file('store_logo'), 'store-logo');
+        $this->deleteStoreImageFile($old);
         StoreProfileConfig::save(['store_logo' => $path]);
 
         return response()->json([
@@ -116,17 +105,12 @@ class ProfilController extends Controller
 
         if ($request->boolean('remove_avatar')) {
             $old = StoreProfileConfig::load()['admin_avatar'] ?? null;
-            if ($old && str_starts_with($old, 'storage/')) {
-                Storage::disk('public')->delete(substr($old, strlen('storage/')));
-            }
+            $this->deleteStoreImageFile($old);
             StoreProfileConfig::save(['admin_avatar' => null]);
         } elseif ($request->hasFile('admin_avatar')) {
-            Storage::disk('public')->makeDirectory('store');
             $old = StoreProfileConfig::load()['admin_avatar'] ?? null;
-            if ($old && str_starts_with($old, 'storage/')) {
-                Storage::disk('public')->delete(substr($old, strlen('storage/')));
-            }
-            $path = 'storage/' . $request->file('admin_avatar')->store('store', 'public');
+            $path = $this->storePublicImage($request->file('admin_avatar'), 'admin-avatar');
+            $this->deleteStoreImageFile($old);
             StoreProfileConfig::save(['admin_avatar' => $path]);
         }
 
@@ -155,17 +139,12 @@ class ProfilController extends Controller
 
         if ($request->boolean('remove_logo')) {
             $old = StoreProfileConfig::load()['store_logo'] ?? null;
-            if ($old && str_starts_with($old, 'storage/')) {
-                Storage::disk('public')->delete(substr($old, strlen('storage/')));
-            }
+            $this->deleteStoreImageFile($old);
             $updateData['store_logo'] = null;
         } elseif ($request->hasFile('store_logo')) {
-            Storage::disk('public')->makeDirectory('store');
             $old = StoreProfileConfig::load()['store_logo'] ?? null;
-            if ($old && str_starts_with($old, 'storage/')) {
-                Storage::disk('public')->delete(substr($old, strlen('storage/')));
-            }
-            $updateData['store_logo'] = 'storage/' . $request->file('store_logo')->store('store', 'public');
+            $updateData['store_logo'] = $this->storePublicImage($request->file('store_logo'), 'store-logo');
+            $this->deleteStoreImageFile($old);
         }
 
         StoreProfileConfig::save($updateData);
@@ -198,5 +177,37 @@ class ProfilController extends Controller
 
         return redirect()->to(route('admin.profil.index') . '#keamanan')
             ->with('success', 'Kata sandi admin berhasil diperbarui!');
+    }
+
+    private function storePublicImage(UploadedFile $file, string $prefix): string
+    {
+        $destination = public_path('images');
+        File::ensureDirectoryExists($destination);
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+        $filename = $prefix . '-' . Str::uuid() . '.' . $extension;
+        $file->move($destination, $filename);
+
+        return 'images/' . $filename;
+    }
+
+    private function deleteStoreImageFile(?string $path): void
+    {
+        if (!$path) {
+            return;
+        }
+
+        if (str_starts_with($path, 'images/admin-avatar-') || str_starts_with($path, 'images/store-logo-')) {
+            $fullPath = public_path($path);
+            if (File::isFile($fullPath)) {
+                File::delete($fullPath);
+            }
+
+            return;
+        }
+
+        if (str_starts_with($path, 'storage/')) {
+            Storage::disk('public')->delete(substr($path, strlen('storage/')));
+        }
     }
 }

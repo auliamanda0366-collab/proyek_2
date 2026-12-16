@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class ProfilController extends Controller
@@ -67,16 +69,35 @@ class ProfilController extends Controller
             ], 500);
         }
 
-        if ($pelanggan->foto_profil && str_starts_with($pelanggan->foto_profil, 'storage/')) {
-            $oldPath = substr($pelanggan->foto_profil, strlen('storage/'));
-            Storage::disk('public')->delete($oldPath);
-        }
+        $oldPhoto = $pelanggan->foto_profil;
 
-        $path = $request->file('foto_profil')->store('profil', 'public');
-        $photoPath = 'storage/' . $path;
+        $destination = public_path('images');
+        File::ensureDirectoryExists($destination);
+
+        $file = $request->file('foto_profil');
+        $extension = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+        $filename = 'profil-' . Str::uuid() . '.' . $extension;
+        $file->move($destination, $filename);
+
+        $photoPath = 'images/' . $filename;
 
         $pelanggan->update([
             'foto_profil' => $photoPath,
+        ]);
+
+        if ($oldPhoto && $oldPhoto !== $photoPath) {
+            if (str_starts_with($oldPhoto, 'images/profil-')) {
+                $oldFullPath = public_path($oldPhoto);
+                if (File::isFile($oldFullPath)) {
+                    File::delete($oldFullPath);
+                }
+            } elseif (str_starts_with($oldPhoto, 'storage/')) {
+                Storage::disk('public')->delete(substr($oldPhoto, strlen('storage/')));
+            }
+        }
+
+        session([
+            'foto_profil_pelanggan' => $photoPath,
         ]);
 
         return response()->json([

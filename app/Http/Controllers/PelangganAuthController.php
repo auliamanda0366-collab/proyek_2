@@ -48,6 +48,7 @@ class PelangganAuthController extends Controller
             'email_pelanggan' => $pelanggan->email,
             'no_hp_pelanggan' => $pelanggan->no_hp,
             'alamat_pelanggan' => $pelanggan->alamat,
+            'foto_profil_pelanggan' => $pelanggan->foto_profil,
         ]);
 
         $request->session()->regenerate();
@@ -107,6 +108,7 @@ class PelangganAuthController extends Controller
             'email_pelanggan' => $pelanggan->email,
             'no_hp_pelanggan' => $pelanggan->no_hp,
             'alamat_pelanggan' => $pelanggan->alamat,
+            'foto_profil_pelanggan' => $pelanggan->foto_profil,
         ]);
 
         $request->session()->regenerate();
@@ -124,6 +126,7 @@ class PelangganAuthController extends Controller
             'email_pelanggan',
             'no_hp_pelanggan',
             'alamat_pelanggan',
+            'foto_profil_pelanggan',
         ]);
 
         $request->session()->regenerateToken();

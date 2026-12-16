@@ -186,6 +186,7 @@ class GoogleAuthController extends Controller
             'email_pelanggan' => $pelanggan->email,
             'no_hp_pelanggan' => $pelanggan->no_hp,
             'alamat_pelanggan' => $pelanggan->alamat,
+            'foto_profil_pelanggan' => $pelanggan->foto_profil,
         ]);
 
         $request->session()->regenerate();

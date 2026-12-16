@@ -145,8 +145,16 @@
 
                     <!-- PROFIL PELANGGAN -->
                     <div class="flex items-start gap-4">
-                        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full {{ $avatarBg }} font-serif text-xl font-bold text-ink">
-                            {{ strtoupper(substr($displayName, 0, 1)) }}
+                        <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full {{ $avatarBg }} font-serif text-xl font-bold text-ink">
+                            @if(!empty($user->foto_profil))
+                                <img src="{{ str_starts_with($user->foto_profil, 'http') ? $user->foto_profil : asset($user->foto_profil) }}"
+                                     alt="{{ $displayName }}"
+                                     class="h-full w-full object-cover"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <span style="display:none" class="h-full w-full items-center justify-center">{{ strtoupper(substr($displayName, 0, 1)) }}</span>
+                            @else
+                                <span>{{ strtoupper(substr($displayName, 0, 1)) }}</span>
+                            @endif
                         </div>
 
                         <div class="min-w-0">
