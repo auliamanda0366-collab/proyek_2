@@ -1,8 +1,8 @@
+
 @php
     $store = $storeProfile ?? \App\Support\StoreProfileConfig::load();
     $storeName = $store['store_name'] ?? 'TAC Floristry';
     $storeDesc = $store['store_description'] ?? 'Beautiful flowers, beautiful moments';
-    $storeLogo = !empty($store['store_logo']) ? asset($store['store_logo']) : null;
 @endphp
 
 <header class="main-header">
@@ -10,13 +10,12 @@
     <!-- LOGO DAN BRAND -->
     <a href="{{ route('beranda') }}" class="header-brand">
 
-        <div class="header-logo" style="overflow:hidden;">
-            @if($storeLogo)
-                <img src="{{ $storeLogo }}" alt="{{ $storeName }}" style="width:100%;height:100%;object-fit:cover;">
-            @else
-                <span class="header-logo-tac">TAC</span>
-                <span class="header-logo-floristry">Floristry</span>
-            @endif
+        <div class="header-logo">
+            <img
+                src="{{ asset('images/logo.jpg') }}"
+                alt="TAC Floristry"
+                class="header-logo-image"
+            >
         </div>
 
         <div class="header-brand-text">
@@ -29,7 +28,7 @@
     <!-- BAGIAN KANAN HEADER -->
     <div class="header-actions">
 
-        <!-- IKON KERANJANG: HANYA UNTUK PELANGGAN LOGIN -->
+        <!-- IKON KERANJANG -->
         @if(($showCart ?? false) && session()->has('id_pelanggan'))
 
             <a href="{{ route('keranjang.index') }}" class="header-cart" title="Keranjang Belanja">
@@ -75,6 +74,33 @@
     </div>
 
 </header>
+
+<style>
+    .header-logo {
+        width: 150px;
+        height: 75px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: transparent;
+        flex-shrink: 0;
+    }
+
+    .header-logo-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+
+    .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+    }
+</style>
 
 @if(($showCart ?? false) && session()->has('id_pelanggan'))
 <script>

@@ -1,3 +1,4 @@
+```blade
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,7 +8,7 @@
     <title>TAC Floristry | Handmade Buket</title>
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600,0,700;1,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -21,6 +22,7 @@
 <body>
 
 <div class="container">
+
     @include('components.header', ['showCart' => true])
 
     @if(session('success'))
@@ -102,11 +104,31 @@
 
             @forelse ($kategori as $item)
 
+                @php
+                    $namaKategori = strtolower(trim($item->nama_kategori));
+
+                    // Menentukan gambar berdasarkan nama kategori
+                    if (str_contains($namaKategori, 'bunga')) {
+                        $gambarKategori = 'images/buket bunga.jpg';
+
+                    } elseif (str_contains($namaKategori, 'uang')) {
+                        $gambarKategori = 'images/buket uang 3.jpeg';
+
+                    } elseif (str_contains($namaKategori, 'snack')) {
+                        $gambarKategori = 'images/buket snack.jpeg';
+
+                    } else {
+                        // Menggunakan gambar bawaan jika kategori tidak cocok
+                        $gambarKategori = $item->gambar;
+                    }
+                @endphp
+
                 <a href="#produk" class="category-card">
 
                     <img
-                        src="{{ asset($item->gambar) }}"
+                        src="{{ asset($gambarKategori) }}"
                         alt="{{ $item->nama_kategori }}"
+                        loading="lazy"
                     >
 
                     <h3>
@@ -154,8 +176,10 @@
         <div class="product-list">
 
             @forelse ($produk as $item)
+
                 @php
-                    $varianHarga = ($varianHargaMap[$item->id_produk] ?? null) ?: \App\Support\ProdukVarianHarga::getForProduk($item);
+                    $varianHarga = ($varianHargaMap[$item->id_produk] ?? null)
+                        ?: \App\Support\ProdukVarianHarga::getForProduk($item);
                 @endphp
 
                 <a href="{{ route('produk.index') }}" class="product-card">
